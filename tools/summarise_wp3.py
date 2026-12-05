@@ -18,7 +18,7 @@ total = d["wall_s_total_cases"]; scale = d["config"]["modes"]["full"]["runs"] / 
 mot = "; ".join(f"{k} path {v['path_wavelengths']:.1f} λ, displacement {v['span_wavelengths']:.1f} λ" for k, v in d["motion"].items())
 per_target = []
 for r in rows:
-    if r["name"] in ("nominal_1e-9", "sector_120") and r["K"] in (5, 9):
+    if r["name"] in ("nominal_1e-9", "sector_120", "sector_180") and r["K"] >= 5:
         per_target.append(f"\n### {r['name']}, K = {r['K']}\n\n| target ° | CDOP | err RMS ° | bound (+osc) ° |\n|---|---|---|---|\n" + "\n".join(
             f"| {a} | {r['cdop'][n]:.2f} | {r['heldout_rms_deg'][n]:.2f} | {r['crb_full_deg'][n]:.2f} |" for n, a in enumerate(r["target_rel_deg"])))
 open("results/wp3/stage1.md", "w", encoding="utf-8").write(f"""# WP3 stage 1 (SIMULATION, reduced Monte Carlo)
