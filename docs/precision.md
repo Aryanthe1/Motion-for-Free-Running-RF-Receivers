@@ -62,6 +62,8 @@ The whole case is 26 times faster on CPU. On the GPU, float64 SVD is 16 times sl
 
 **Measured carrier: 502.0007 MHz, not 915 MHz.** No 915 MHz curve was found on the page. The model is scaled by (fc / measured carrier)^2, which assumes ideal frequency multiplication. It is one unit, on a bench, warmed up.
 
+**Read the level at 915 MHz as a band of +/-5 dB, not a point.** Ideal multiplication adds 5.2 dB. That holds inside the synthesiser's loop bandwidth; noise outside it need not scale the same way. The band runs from about no scaling at all to 5.2 + 5 dB. Simulated held-out error across the band (60 deg target, 100% integer success): K = 5: 0.131 to 0.144 deg (nominal 0.134); K = 9: 0.093 to 0.100 deg (nominal 0.095). The two stage-1 extremes bracket the band: receiver noise only (0.13 deg at K = 5) below it, and the -80 dBc/Hz stress case (0.43 deg, +21.9 dB) well above it.
+
 | offset (Hz) | close-in capture (dBc/Hz) | wide capture (dBc/Hz) | fit minus data (dB) |
 |---|---|---|---|
 | 0.1 | -17.32 |  | +4.0 |

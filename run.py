@@ -149,7 +149,7 @@ def wp3(mode, cfg):
             j = int(np.argmax(r["heldout_rms_deg"]))
             at = lambda k, n: float("nan") if r[k] is None else r[k][n]
             print(f"{sw['name']:17s} K{K} int {r['integer_success']:.3f} amb {r['ambiguous_fraction']:.3f} "
-                  f"| 60deg err {r['heldout_rms_deg'][i]:7.2f} crbA {at('crb_awgn_deg', i):6.3f} crbF {at('crb_full_deg', i):6.3f} "
+                  f"| 60deg err|ok {float('nan') if r['heldout_rms_deg_integer_ok'] is None else r['heldout_rms_deg_integer_ok'][i]:7.2f} all {r['heldout_rms_deg'][i]:7.2f} crbA {at('crb_awgn_deg', i):6.3f} crbF {at('crb_full_deg', i):6.3f} "
                   f"| worst {r['heldout_rms_deg'][j]:7.2f} @{r['target_rel_deg'][j]:4d} cdop {at('cdop', j):5.2f} crbF {at('crb_full_deg', j):6.2f} "
                   f"| raw {at('crb_raw_deg', i):6.3f} box {r['truth_inside_timing_box']:.2f} "
                   f"| slips {r['slips_true']} det {r['slips_detected']} false {r['slip_false_flags']} | {r['wall_s']:.1f}s", flush=True)

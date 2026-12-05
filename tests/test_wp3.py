@@ -1,5 +1,5 @@
 import ast, inspect, numpy as np, yaml, backend as B
-from cpsfm import sim, solver, score, wp3, phase_noise as pn
+from cpsfm import sim, solver, score, wp3, bound_raw, phase_noise as pn
 
 CFG = yaml.safe_load(open("config/wp3.yaml"))
 def case(**kw):
@@ -53,3 +53,18 @@ def test_slip_detector_on_injected_slip():
     u, _, flags = solver.unwrap_and_align(dd, dd * 0, {"mode": "fdma"})
     assert float(abs(u - truth).max()) > np.pi                # the slip happened
     assert bool(flags[0, 22:26, 0].any()) and int(flags.sum()) <= 2
+
+
+def test_fdma_bound_clock_offset_and_weighted_estimator():
+    c = case(mode="fdma", runs=1)
+    _, tr = sim.simulate(c, 5, 105, np.deg2rad([60.0]))
+    full = score.crb(c, tr, True)[0][0]
+    zero = score.crb({**c, "fdma_spacing_Hz": 0.0}, tr, True, budget=True)[0][0]
+    budget = score.crb(c, tr, True, budget=True)[0][0]
+    assert zero * 0.99 <= full <= budget, (zero, full, budget)
+    ct = case(runs=1)
+    _, tr = sim.simulate(ct, 5, 105, np.deg2rad([60.0]))
+    sig = score.crb(ct, tr, True)[1]
+    best = bound_raw.crb(ct, tr, sig)[0]
+    assert abs(bound_raw.crb(ct, tr, sig, assumed={"boost_db": 0})[0] / best - 1) < 1e-3
+    assert bound_raw.crb(ct, tr, sig, assumed={"boost_db": 10})[0] >= best * 0.999

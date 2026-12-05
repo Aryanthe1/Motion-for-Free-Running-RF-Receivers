@@ -1,3 +1,4 @@
+import numpy as np
 """Writes docs/precision.md from results/step0/full.json. All numbers are read from that file."""
 import json, math
 d = json.load(open("results/step0/full.json")); P, c = d["precision"], d["config"]; M = c["full"]["precision_bursts"]
@@ -54,6 +55,14 @@ print("worst diff/SE", worst)
 
 # ---- rank determination (appended section), from results/step0/rank_benchmark.json
 r = json.load(open("results/step0/rank_benchmark.json")); rc, k = r["rank_case"], r["svd_kernel"]["wall_s"]
+m = json.load(open("results/wp3/mismatch.json"))["pipeline"]
+q = {(r["name"], r["K"]): r for r in json.load(open("results/wp3/quick.json"))["cases"]}
+at60 = lambda n, K: q[n, K]["heldout_rms_deg"][q[n, K]["target_rel_deg"].index(60)]
+def span(K):
+    return f"{m['truth_minus5dB'][str(K)]['cond_deg']:.3f} to {m['truth_plus5dB'][str(K)]['cond_deg']:.3f} deg (nominal {m['nominal'][str(K)]['cond_deg']:.3f})"
+band = (f"Simulated held-out error across the band (60 deg target, 100% integer success): K = 5: {span(5)}; K = 9: {span(9)}. "
+        f"The two stage-1 extremes bracket the band: receiver noise only ({at60('awgn_only', 5):.2f} deg at K = 5) below it, and the "
+        f"-80 dBc/Hz stress case ({at60('stress_minus80', 5):.2f} deg, +21.9 dB) well above it.")
 open("docs/precision.md", "a", encoding="utf-8").write(f"""
 ## Where rank determination runs
 
@@ -84,6 +93,8 @@ open("docs/precision.md", "a", encoding="utf-8").write(f"""
 **Source:** ADALM-PLUTO phase noise page, <{p['source']}> (page approved 10 Jun 2019). The values are the spot-noise tables printed on two Rohde & Schwarz FSWP captures on that page. They were transcribed from the images, not read off the traces.
 
 **Measured carrier: {p['carrier_measured_Hz']/1e6:.4f} MHz, not 915 MHz.** No 915 MHz curve was found on the page. The model is scaled by (fc / measured carrier)^2, which assumes ideal frequency multiplication. It is one unit, on a bench, warmed up.
+
+**Read the level at 915 MHz as a band of +/-5 dB, not a point.** Ideal multiplication adds {20*np.log10(915e6/p['carrier_measured_Hz']):.1f} dB. That holds inside the synthesiser's loop bandwidth; noise outside it need not scale the same way. The band runs from about no scaling at all to {20*np.log10(915e6/p['carrier_measured_Hz']):.1f} + 5 dB. {band}
 
 | offset (Hz) | close-in capture (dBc/Hz) | wide capture (dBc/Hz) | fit minus data (dB) |
 |---|---|---|---|

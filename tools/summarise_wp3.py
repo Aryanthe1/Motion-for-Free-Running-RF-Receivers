@@ -9,32 +9,45 @@ oby = {(r["name"], r["K"]): r for r in old["cases"]}
 i60 = lambda r: r["target_rel_deg"].index(60) if r["case"]["D"] == 2 else 0
 num = lambda v, p=2: "n/a" if v is None or not np.isfinite(v) else f"{v:.{p}f}"
 at = lambda r, k: None if r.get(k) is None else r[k][i60(r)]
+# every error is reported three ways: conditional on success (integers correct and not flagged ambiguous),
+# integer success rate, and unconditional RMS over all runs. Ratios use the conditional error and the bound
+# over the successful runs' geometries (differs from the all-run bound only for the random trajectory).
+bnd = lambda r: r.get("crb_full_ok_deg") or r["crb_full_deg"]
+cond = lambda r: None if r["heldout_rms_deg_integer_ok"] is None else r["heldout_rms_deg_integer_ok"][i60(r)]
+def worst(r, k):
+    return None if r[k] is None else float(max(r[k]))
 def worst_ratio(r):
-    return None if r["crb_full_deg"] is None else float(np.max(np.array(r["heldout_rms_deg"]) / np.array(r["crb_full_deg"])))
+    if bnd(r) is None or r["heldout_rms_deg_integer_ok"] is None:
+        return None
+    return float(np.max(np.array(r["heldout_rms_deg_integer_ok"]) / np.array(bnd(r))))
 def ok(r):
     return r["integer_success"] >= crit["integer_success"] and r["ambiguous_fraction"] <= crit["ambiguous_fraction"]
 
 def headline():
-    out = ["| K | succeeds | old model err | err | bound +osc (G1) | err / bound | worst-target err / bound | bound rx only | raw full-model bound |", "|---" * 9 + "|"]
+    out = ["| K | succeeds | integer ok % | err given success | err all runs | bound +osc (G1) | cond / bound | worst-target cond / bound | old model err (all runs) | bound rx only | raw full-model bound |", "|---" * 11 + "|"]
     for K in range(3, 10):
         r, o = by["nominal_pluto", K], oby["nominal_1e-9", K]
-        e, b = at(r, "heldout_rms_deg"), at(r, "crb_full_deg")
-        out.append(f"| {K} | {'yes' if ok(r) else 'NO'} | {num(at(o, 'heldout_rms_deg'))} | {num(e)} | {num(b, 3)} | {num(None if b is None else e / b)} "
-                   f"| {num(worst_ratio(r))} | {num(at(r, 'crb_awgn_deg'), 3)} | {num(at(r, 'crb_raw_deg'), 3)} |")
+        e, b = cond(r), None if bnd(r) is None else bnd(r)[i60(r)]
+        fail = r["ambiguous_fraction"] > crit["ambiguous_fraction"]
+        out.append(f"| {K} | {'yes' if ok(r) else 'NO'} | {r['integer_success']*100:.1f}{' (all ambiguous)' if fail else ''} | {num(e)} | {num(at(r, 'heldout_rms_deg'))} "
+                   f"| {num(b, 3)} | {num(None if b is None or e is None else e / b)} | {num(worst_ratio(r))} | {num(at(o, 'heldout_rms_deg'))} "
+                   f"| {num(at(r, 'crb_awgn_deg'), 3)} | {num(at(r, 'crb_raw_deg'), 3)} |")
     return "\n".join(out)
 
 def table():
-    out = ["| sweep | K | succeeds | integer ok % | ambiguous % | err 60° | bound +osc | err/bound | worst err | worst err/bound | timing err m (median) | truth in box % |", "|---" * 12 + "|"]
+    out = ["| sweep | K | succeeds | integer ok % | ambiguous % | 60° err given success | 60° err all runs | bound +osc | cond / bound | worst target given success | worst target all runs | worst cond / bound | timing err m (median) | truth in box % |", "|---" * 14 + "|"]
     for r in rows:
-        e, b = at(r, "heldout_rms_deg"), at(r, "crb_full_deg")
+        e, b = cond(r), None if bnd(r) is None else bnd(r)[i60(r)]
         out.append(f"| {r['name']} | {r['K']} | {'yes' if ok(r) else 'NO'} | {r['integer_success']*100:.1f} | {r['ambiguous_fraction']*100:.1f} | {num(e)} "
-                   f"| {num(b, 3)} | {num(None if b is None else e / b, 1)} | {num(max(r['heldout_rms_deg']))} | {num(worst_ratio(r), 1)} "
+                   f"| {num(at(r, 'heldout_rms_deg'))} | {num(b, 3)} | {num(None if b is None or e is None else e / b, 1)} "
+                   f"| {num(worst(r, 'heldout_rms_deg_integer_ok'))} | {num(worst(r, 'heldout_rms_deg'))} | {num(worst_ratio(r), 1)} "
                    f"| {num(r['timing_error_m_median_p90'][0])} | {r['truth_inside_timing_box']*100:.0f} |")
     return "\n".join(out)
 
 g1 = {n: max(worst_ratio(by[n, K]) for K in range(5, 10)) for n in ("nominal_pluto", "stress_minus80", "awgn_only")}
-per_target = "".join(f"\n### nominal_pluto, K = {K}\n\n| target ° | CDOP | err ° | bound +osc ° |\n|---|---|---|---|\n" + "\n".join(
-    f"| {a} | {by['nominal_pluto', K]['cdop'][n]:.2f} | {by['nominal_pluto', K]['heldout_rms_deg'][n]:.3f} | {by['nominal_pluto', K]['crb_full_deg'][n]:.3f} |"
+per_target = "".join(f"\n### nominal_pluto, K = {K}\n\n| target ° | CDOP | err given success ° | err all runs ° | integer ok % | bound +osc ° |\n|---|---|---|---|---|---|\n" + "\n".join(
+    f"| {a} | {by['nominal_pluto', K]['cdop'][n]:.2f} | {by['nominal_pluto', K]['heldout_rms_deg_integer_ok'][n]:.3f} | {by['nominal_pluto', K]['heldout_rms_deg'][n]:.3f} "
+    f"| {by['nominal_pluto', K]['integer_success']*100:.1f} | {by['nominal_pluto', K]['crb_full_deg'][n]:.3f} |"
     for n, a in enumerate(by["nominal_pluto", K]["target_rel_deg"])) for K in range(5, 10))
 slips = sum(r["slips_true"] for r in rows), sum(r["slip_false_flags"] for r in rows)
 total = d["wall_s_total_cases"]; scale = d["config"]["modes"]["full"]["runs"] / d["config"]["modes"]["quick"]["runs"]
@@ -50,17 +63,19 @@ Motion over the 2 s record at 915 MHz, unscaled: {mot}.
 
 ## Headline (rotary arm, switched transmitter, far field, no multipath, 60° target)
 
-Oscillators: fit to the published Pluto L(f) (`docs/precision.md`). "Old model" is the superseded 50/50 white/random-walk FM, ADEV 1e-9 run (`stage1_5050model.md`).
+Oscillators: fit to the published Pluto L(f) (`docs/precision.md`), measured at 502 MHz and scaled to 915 MHz with a **±5 dB band** (edges simulated in `mismatch.json`; the −80 dBc/Hz stress case and the receiver-noise-only case bracket it). "Old model" is the superseded 50/50 white/random-walk FM, ADEV 1e-9 run (`stage1_5050model.md`).
 
 {headline()}
 
-Largest error/bound over all targets, K = 5 to 9: nominal {g1['nominal_pluto']:.2f}, −80 dBc/Hz stress {g1['stress_minus80']:.2f}, receiver noise only {g1['awgn_only']:.2f}. This is a preview at {d['config']['modes']['quick']['runs']} runs, not the gate.
+Largest conditional error/bound over all targets, K = 5 to 9: nominal {g1['nominal_pluto']:.2f}, −80 dBc/Hz stress {g1['stress_minus80']:.2f}, receiver noise only {g1['awgn_only']:.2f}. This is a preview at {d['config']['modes']['quick']['runs']} runs, not the gate.
 
 ## All cases
 
-"Succeeds": integer success ≥ {crit['integer_success']*100:.0f}% and ambiguous ≤ {crit['ambiguous_fraction']*100:.0f}% (fixed before running). 3D rows use random target 0. For `window_50` the bound assumes the full record.
+Every error is given conditional on success (integers correct and not flagged ambiguous), with the success rate, and over all runs. "Succeeds": integer success ≥ {crit['integer_success']*100:.0f}% and ambiguous ≤ {crit['ambiguous_fraction']*100:.0f}% (fixed before running). 3D rows use random target 0. For `window_50` the bound assumes the full record.
 
 {table()}
+
+FDMA: the bound now includes the receivers' clock offset. The noise of the solver's own degree-7 delay correction (an error budget, not a bound), 60° target: {"; ".join(f"K = {K}: {at(by['fdma', K], 'budget_deg'):.2f}°" for K in (5, 9))}.
 
 Cycle slips over all {len(rows)} cases: {slips[0]} true, {slips[1]} false flags.
 

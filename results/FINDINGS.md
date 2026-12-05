@@ -26,6 +26,8 @@ All regression tests pass on CPU and GPU. Original values reproduced: fim5 K = 3
 
 Table: `results/wp3/stage1.md`. Config `config/wp3.yaml`. All errors are RMS **degrees of predicted carrier phase**, not direction angle.
 
+**Reporting convention (every error figure):** error **given success** (integers correct and not flagged ambiguous), **success rate**, and RMS over **all runs**. Pooled RMS alone mixes small errors with gross integer failures. Where one number appears below, success was 100% and the two errors are equal.
+
 ### Gate G1 definition
 G1 is error ≤ 2 × the **oscillator-inclusive** bound, K ≥ 5, no multipath: the bound for the problem actually solved. The receiver-only bound describes perfect oscillators and is reported beside it as context. **The user chose this after seeing the first stage-1 results**, as I had suggested.
 
@@ -41,7 +43,7 @@ Diff and justification: `docs/bound_fixes.md`.
 
 ### Oscillator model replaced
 The 50/50 white/random-walk FM model at ADEV 1e-9 was far too noisy. It is replaced by a power-law fit to the published ADALM-PLUTO L(f) (`docs/precision.md`).
-- **The published data are at 502 MHz, not 915 MHz.** Scaling to 915 MHz (+5.2 dB) is an assumption.
+- **The published data are at 502 MHz, not 915 MHz.** The level at 915 MHz is a **±5 dB band** about the +5.2 dB scaled value (noise outside the synthesiser's loop bandwidth need not scale with the multiplication ratio). Across the band the held-out error is 0.131–0.144° (K = 5) and 0.093–0.100° (K = 9), 100% success. The stage-1 extremes bracket it: receiver noise only below, and the −80 dBc/Hz stress case (+21.9 dB) well above.
 - Fit residual 2.8 dB RMS, 4.8 dB worst. The data need flicker FM and phase-noise terms, not the white/random-walk FM asked for.
 - Headline error fell from 1.38–2.00° to 0.09–0.13° (K = 5 to 9, 60° target).
 - **"Oscillator wander dominates" does not survive.** Nominal and receiver-noise-only errors agree to the digits shown, and the two bounds differ by about 3–4%. It was an artifact of the old model.
@@ -69,11 +71,19 @@ Largest error/bound over all targets, K = 5 to 9: nominal 1.09, stress 1.03, rec
 | −10 dB, box ±2 m | | 0% | 23% | 94% |
 
 (Integer success.)
+
+| error given success / all runs, 60° | K = 5 | K = 7 | K = 9 |
+|---|---|---|---|
+| −35 dB | 1.74 / 1.74 | 1.33 / 1.33 | 0.71 / 0.71 |
+| −20 dB, any prior that succeeds | 9.49 / see below | 7.06 / 7.06 | 3.72 / 3.72 |
+| −10 dB, any prior that succeeds | 26.5 / see below | 19.7 / see below | 10.5 / see below |
+
+All runs, where success is below 100%: −20 dB, K = 5: 119° (±1 m), 115° (±2 m). −10 dB, K = 7: 25° (±1 m), 131° (±2 m); K = 9: 19° (±1 m), 39° (±2 m). Tape prior (100%): all runs equal the conditional value. **Given success, the error does not depend on the prior or box size: the prior sets only how often the integers are right.**
 - The timing estimate itself is biased: the truth is never inside ±0.3 m at −20 or −10 dB.
 - **−20 dB:** the box size explains the failure at K = 7 and 9. At K = 5 it does not: the truth is inside the box and the search still picks wrong integers.
 - **−10 dB:** a larger box does not fix it. With the truth inside ±2 m, no K reaches 99%. The timing prior fails because of the estimate and the search, not only the box.
 - Tape prior: 100% integer success (−20 dB: K = 5, 7, 9; −10 dB: K = 5, 9).
-- Even with correct integers the multipath error is large (3.7–9.5° at −20 dB, 10.5–26.5° at −10 dB), and 0.7–1.7° at −35 dB, against a bound near 0.1°.
+- Even with correct integers the multipath error is far above the bound (about 0.1°).
 
 ### STATED LIMITATION: far field
 The solver, the bound and the C2b proof assume plane waves. At lab range this fails, and **it blocks the lab validation path**.
@@ -131,15 +141,66 @@ The predicted-phase error does not grow as the aperture shrinks, because the pha
 With several wavelengths of motion, the far-field solver needs ranges of the order of a kilometre. A practical hardware test needs either a near-field solver (a separate problem, above) or a small aperture with sub-wavelength to roughly one-wavelength motion at 150 m or more.
 
 ### Other results
-- **FDMA is above 2 × its bound** (1.29° and 1.69° against 0.41° and 0.30°, K = 5 and 9). With zero carrier spacing, K = 5 gives 0.407° against 0.405° (`results/wp3/diag.json`): the excess is the delay-based clock-offset correction, whose noise the bound omits.
+- **FDMA is above 2 × its bound** with the corrected bound (see below): 1.29° against 0.432° (K = 5) and 1.69° against 0.307° (K = 9), 100% success; worst target 3.3 and 6.5 × bound.
 - **Linear stage and radial motion fail** (all runs ambiguous), as WP2 predicts.
-- **Random walk:** K = 5 meets the criteria (0.37°). K = 9 does not: integer success 98.2%. Its 6.1° RMS comes from the failed runs (median 0.10°, RMS over integer-correct runs 0.36°).
+- **Random walk:** see below.
 - 50-epoch independent windows: 0.35° (K = 5), 0.18° (K = 9) against 0.13° and 0.09° for the full record.
 - 3D, K = 9: smoke test only (one layout), 0.15° against 0.145°.
 - Cycle slips: 0 true slips and 0 false flags over 83 cases. The detector is tested only on an injected slip, and cannot see steps close to 2π.
 
+## Second review round: reporting, mismatch, FDMA bound
+
+### FDMA bound with clock-offset correction noise
+The bound now treats the receivers' clock offset (offset and rate, the generator's model) as unknown, observed through the single-difference delays, jointly with the phases (`cpsfm/score.py::crb`).
+- Bound: 0.405 → **0.432°** (K = 5), 0.299 → **0.307°** (K = 9). The error is unchanged (1.29°, 1.69°), so FDMA still misses 2 × bound.
+- **Correction of my earlier statement:** the omitted noise was not what made FDMA look bad against its bound. The solver's correction is inefficient: it fits an independent degree-7 polynomial to each emitter's delay (8K numbers where the clock has 2).
+- An error budget with that correction included (not a bound: it depends on the solver's method) gives 1.43° and 1.63°; error / budget is 0.90–1.04 over all targets. The excess is therefore explained.
+- A shared offset-and-rate fit should approach the bound **in this clock model**. Real receiver clocks need not be linear over the record. Not implemented.
+- The raw-data bound has no clock model and is no longer reported for FDMA.
+
+### Random trajectory, K = 9, conditional on success (`results/wp3/diag_random.json`)
+| | 60° target | worst-ratio target (165°) |
+|---|---|---|
+| all runs | 6.13° | 7.06° |
+| given success (98.25% integers, 1.5% ambiguous) | 0.359° (bound 0.349°) | 2.06° |
+| given success, without 3 runs above 3 × bound | 0.162° (bound 0.174°) | 0.164° (bound 0.169°) |
+
+- At 60° it meets the bound given success, as the user expected. The 6.1° came from failed integer runs (about 45° RMS each).
+- **Silent failure:** 1 of the 393 "successful" runs has correct integers and no ambiguity flag, but one reference direction is wrong by **66°**. It alone raises the worst target to 2.06°. Its own bound is about 8.7° against a typical 0.19°: a very poor trajectory that the success tests do not catch.
+- Both the error and the bound are dominated by a few poor trajectories. The median error/bound over runs and targets is 0.95; the 99th percentile is 2.3.
+- Whether a run's own bound can screen such cases in hardware (computed from estimates, not truth) is untested.
+- K = 5: 100% success, 0.375° against 0.414°; per-run normalised error 1.02.
+
+### Model mismatch (`results/wp3/mismatch.json`; proxy for hardware, still simulation)
+**The solver takes no noise spectrum.** A wrong spectrum cannot change what it does; only the bound one quotes would be wrong. So three things were measured.
+
+| case | K = 5: success, given success / all (°) | K = 9: success, given success / all (°) |
+|---|---|---|
+| nominal | 100%, 0.134 / 0.134 | 100%, 0.095 / 0.095 |
+| true noise +10 dB | 100%, 0.167 / 0.167 | 100%, 0.118 / 0.118 |
+| true noise −10 dB | 100%, 0.130 / 0.130 | 100%, 0.092 / 0.092 |
+| slot skew ±1 µs (fixed per slot) | 100%, 3.04 / 3.04 | 100%, 5.91 / 5.91 |
+| slot skew ±5 µs | 87.5%, 12.6 / 29.5 | 99.8%, 28.3 / 28.3 |
+| slot jitter 1 µs RMS (every burst) | 100%, 4.74 / 4.74 | 100%, 3.36 / 3.36 |
+| slot jitter 5 µs RMS | 67% (21% ambiguous), 20.3 / 63.0 | 60% (29% ambiguous), 11.7 / 64.9 |
+
+| spectrum-weighted estimator (linearised, one geometry, not built) | K = 5 (°) | K = 9 (°) |
+|---|---|---|
+| weights match the truth | 0.128 | 0.095 |
+| believes +10 dB | 0.128 | 0.096 |
+| believes −10 dB | 0.128 | 0.096 |
+| believes white noise only | 5.19 | 2.68 |
+
+- **Spectrum level errors are harmless.** True noise 10 dB high raises the error about 25% over the nominal prediction.
+- **Shape matters only if an estimator trusts it.** One that assumes white noise, with one phase and frequency for the whole record, is 28–41 × worse. The built solver frees the receiver phase every epoch and is not exposed.
+- **Switch timing is the dominant risk.** The receivers' relative carrier offset (±25 ppm each, uncalibrated: 18.7 kHz RMS) turns 1 µs into 6.7° RMS of phase. Integers can still read "correct" while the error is 23–62 × bound (1 µs cases).
+- A fixed skew is a constant phase per slot. Possible fixes, none implemented: use the burst arrival times the receivers already measure, calibrate the skews, or reduce the receivers' frequency offset.
+- One random draw of skews per run; K = 5 and 9 are not comparable for skew beyond order of magnitude.
+
 ### Changes made after the first pass (no solver setting was tuned)
 Replaced the oscillator model; made carrier, aperture scale and timing-box half-width configurable; added the raw-data bound and the far-field study. The only solver change exposes the carrier and the box half-width. The first-pass results are kept in `results/wp3/stage1_5050model.*`.
+
+Second review round: no solver change. Added the clock offset to the FDMA bound, conditional reporting, switch-timing offsets in the generator and the weighted-estimator calculation. Pipeline errors of all 83 cases are unchanged.
 
 ### Where gauge information is kept out of the solve (condition 3a)
 - `cpsfm/solver.py` imports nothing from the generator or scorer. `solve()` receives only observables, a seed and prior settings.
@@ -162,3 +223,5 @@ Replaced the oscillator model; made carrier, aperture scale and timing-box half-
 11. FDMA channelisation is ideal. FDMA delay smoothing assumes smooth motion.
 12. All non-3D cases are coplanar.
 13. Motion changes by less than half a cycle of double-difference phase per epoch (needed for unwrapping).
+14. Burst emission times are exactly nominal, except in the mismatch cases.
+15. FDMA bound: the receivers' clock offset is exactly offset plus rate, and delay and phase errors of a burst are uncorrelated.

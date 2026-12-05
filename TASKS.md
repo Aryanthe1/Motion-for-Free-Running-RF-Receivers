@@ -17,6 +17,10 @@
 - [x] Oscillator model refitted to the published Pluto L(f); stage-1 sweep rerun
 - [x] Far-field study (near-field identifiability count, Fraunhofer, lab configurations); limitation in FINDINGS
 - [x] Timing-prior box sweep
-- [ ] WP3 stage 2: full run for gate G1 (not authorised; about 2 h by linear extrapolation)
-- [ ] Hardware plan: lab or outdoors (your decision)
+- [x] Conditional / success / all-runs reporting; stage-1 table re-reported
+- [x] Model-mismatch tests; FDMA bound with clock offset; 502 MHz scaling stated as a band
+- [ ] Near-field bounded check (user will return to it)
+- [ ] C2b wording in `docs/proof.md` and FINDINGS (user will return to it)
+- [ ] WP3 stage 2: full run for gate G1 (approved to follow the two items above; time and memory test at 1000 runs first)
+- [x] Hardware plan: near field (decided)
 - [ ] WP4 to WP10 (not started)

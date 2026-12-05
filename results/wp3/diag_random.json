@@ -1,0 +1,25 @@
+{
+ "runs": 400,
+ "good_runs": 393,
+ "median_err_over_bound_good": 0.950095506329754,
+ "p99_err_over_bound_good": 2.3313724555407904,
+ "good_runs_above_3x": 3,
+ "their_max_reference_direction_error_deg": [
+  0.08019325384589288,
+  0.10648439509501806,
+  66.46261003428677
+ ],
+ "their_bound_deg_worst": [
+  0.2974599489220373,
+  0.32753121532615354,
+  8.732154899949029
+ ],
+ "typical_run_bound_deg_median_of_worst_target": 0.18585541138132214,
+ "cond_rms_60deg": 0.3585163316220041,
+ "cond_rms_60deg_without": 0.16216741416451563,
+ "bound_60deg_without": 0.17386935182038493,
+ "worst_ratio_target": 165,
+ "cond_rms_worst": 2.057234340993645,
+ "cond_rms_worst_without": 0.16419771071369305,
+ "bound_worst_without": 0.1691864881488341
+}

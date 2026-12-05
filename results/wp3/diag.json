@@ -5,7 +5,7 @@
   "rms_deg": 1.285432589980934,
   "median_abs_deg": 0.7842480454809707,
   "rms_deg_integer_ok": 1.285432589980934,
-  "bound_deg": 0.4047540523074838
+  "bound_deg": 0.432410081869556
  },
  "fdma_spacing_0": {
   "integer_success": 1.0,
@@ -13,7 +13,7 @@
   "rms_deg": 0.4065389408724985,
   "median_abs_deg": 0.27175709108325874,
   "rms_deg_integer_ok": 0.4065389408724985,
-  "bound_deg": 0.4047540523074838
+  "bound_deg": 0.40475396646435385
  },
  "random_K9": {
   "integer_success": 0.9825,

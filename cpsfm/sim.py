@@ -135,7 +135,13 @@ def simulate(c, K, seed, targets_rel, chunk=3000):
     ek = X(e)[idx]                                      # (N*S, D)
     p2 = X(bb)                                          # (R, N*S, D)
     p1 = xp.zeros_like(p2)
-    t = X(tb)[None]
+    t_true = tb[None]                                   # emission times; the solver assumes the nominal ones
+    skew, jit = c.get("slot_skew_s", 0.0), c.get("slot_jitter_s", 0.0)
+    if skew or jit:
+        h2 = np.random.default_rng(seed + 99)
+        off_s = skew * h2.uniform(-1, 1, (R, 1, S_)) + jit * h2.standard_normal((R, N, S_))
+        t_true = tb[None] + (off_s * np.ones((R, N, S_))).reshape(R, -1)
+    t = X(t_true)
     fk = FC + X(df)[idx][None]
     wl = []
     out = {k: np.empty((R, N, S_, 2)) for k in ("phase", "delay", "cfo")}

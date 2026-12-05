@@ -47,7 +47,7 @@ def score(est, truth, half=0.3):
     d = np.rad2deg(err)
     good = int_ok & ~amb
     t_err = np.concatenate(t_err); t_in = np.concatenate(t_in)
-    return {"timing_error_m_median_p90": [float(np.median(t_err)), float(np.percentile(t_err, 90))],
+    return {"_good": good, "_run_ms": (d**2).mean(1), "timing_error_m_median_p90": [float(np.median(t_err)), float(np.percentile(t_err, 90))],
             "truth_inside_timing_box": float(t_in.mean()), "runs": R, "integer_success": float(int_ok.mean()), "ambiguous_fraction": float(amb.mean()),
             "heldout_rms_deg": np.sqrt((d**2).mean((0, 1))).tolist(),
             "heldout_median_abs_deg": np.median(np.abs(d), axis=(0, 1)).tolist(),
@@ -73,9 +73,14 @@ def noise_model(c, K, S_occ_bw, wander=True):
         # FDMA bursts are simultaneous: the oscillator term is common to all and cancels in DD
     return Mx @ E @ Mx.T, sig
 
-def crb(c, truth, wander, run=0):
+def crb(c, truth, wander, run=0, budget=False):
     """Std (deg) of the held-out prediction per target with per-epoch (theta,b) free, u1 fixed, integers known.
-    RMS over epochs (first run's trajectory). None when not identifiable."""
+    RMS over epochs (first run's trajectory). None when not identifiable.
+
+    FDMA: the receivers' clock offset (delta0 + rate*t, the generator's model) is unknown. It turns each emitter's
+    phase by -2 pi df_k delta and is observed through the single-difference delays, which enter as extra data.
+    budget=True (FDMA only) is NOT a bound: it adds the noise of the solver's own correction (an independent
+    degree-7 fit of each emitter's delay over the record) to the phase-only value."""
     u, b = truth["u"], truth["b"][run]; K, D = u.shape
     cov, sig = noise_model(c, K, truth["bw_Hz"], wander)
     KAPPA = 2 * np.pi * truth["fc_Hz"] / 3e8
@@ -83,6 +88,15 @@ def crb(c, truth, wander, run=0):
         return None, sig
     W = np.linalg.inv(cov)
     A = KAPPA * (u[1:] - u[:1])                           # (K-1,D)
+    kap = np.full(K, KAPPA); clock = c["mode"] == "fdma" and not budget
+    if c["mode"] == "fdma":
+        df = (np.arange(K) - (K - 1) / 2) * c["fdma_spacing_Hz"]
+        sa_S, occ = sa.make_preamble(truth["bw_Hz"], 5)
+        sig_t = np.sqrt(2) * sa.crb(occ, c["snr_db"])[1]  # single-difference delay noise, s
+    if clock:
+        kap = 2 * np.pi * (truth["fc_Hz"] + df) / 3e8
+        A = np.vstack([kap[1:, None] * u[1:] - kap[0] * u[:1], -u / 3e8])     # DD phases, then K delays
+        W = np.block([[W, np.zeros((K - 1, K))], [np.zeros((K, K - 1)), np.eye(K) / sig_t**2]])
     Q = np.linalg.inv(A.T @ W @ A)
     P = W - W @ A @ Q @ A.T @ W
     if D == 2:
@@ -95,21 +109,41 @@ def crb(c, truth, wander, run=0):
     cols = [(k, p) for k in range(K) for p in range(D - 1)]
     fixed = {(0, p) for p in range(D - 1)} | ({(1, 1)} if D == 3 else set())
     cols = [x for x in cols if x not in fixed]
-    Dn = np.zeros((len(b), K - 1, len(cols)))
+    Dn = np.zeros((len(b), len(A), len(cols) + (2 if clock else 0)))
     for j, (k, p) in enumerate(cols):
-        v = KAPPA * (b @ du[p][k])
+        v = kap[k] * (b @ du[p][k])
         if k:
             Dn[:, k - 1, j] += v
         else:
-            Dn[:, :, j] -= v[:, None]
+            Dn[:, :K - 1, j] -= v[:, None]
+        if clock:
+            Dn[:, K - 1 + k, j] = -(b @ du[p][k]) / 3e8
+    if clock:                                            # delta0 [ns] and its rate [ns/s]
+        t = np.arange(len(b)) * c["epoch_s"]; t -= t.mean()
+        col = np.r_[-2 * np.pi * (df[1:] - df[0]), np.ones(K)] * 1e-9
+        Dn[:, :, -2] = col; Dn[:, :, -1] = col * t[:, None]
     F = np.einsum("nij,ik,nkl->jl", Dn, P, Dn)
     s = np.linalg.svd(F, compute_uv=False)
-    if len(cols) and s[-1] <= 1e-10 * s[0]:     # not identifiable
+    if Dn.shape[2] and s[-1] <= 1e-10 * s[0]:     # not identifiable
         return None, sig
     Fi = np.linalg.inv(F)
     H = np.einsum("ij,njl->nil", Q @ A.T @ W, Dn)         # (N,D,p)
     covb = Q + H @ Fi @ H.transpose(0, 2, 1)
     g = KAPPA * (truth["targets"] - u[0])                 # (T,D)
     var = np.einsum("td,nde,te->nt", g, covb, g)
+    if budget:
+        N = len(b); x = np.linspace(-1, 1, N); V7 = np.stack([x**i for i in range(8)], 1)
+        H8 = V7 @ np.linalg.solve(V7.T @ V7, V7.T)       # the solver's smoother
+        T = 2 * np.pi * np.hstack([-np.ones((K - 1, 1)), np.eye(K - 1)]) * df      # delay noise -> DD phase
+        E = Q @ A.T @ W @ T
+        Bm = np.einsum("nij,ik,kl->njl", Dn, P, T)        # (N,p,K)
+        gH = np.einsum("td,ndp->tnp", g, H) @ Fi          # (T,N,p)
+        bias_z = (H8 - np.eye(N)) @ (-(b @ u.T) / 3e8)    # smoothing error of the geometric delay
+        gE = g @ E
+        for i in range(len(g)):
+            Lam = -np.einsum("np,mpk->nmk", gH[i], Bm)
+            Lam[np.arange(N), np.arange(N)] += gE[i]
+            noise = sig_t**2 * (np.einsum("nmk,mj->njk", Lam, H8)**2).sum((1, 2))
+            var[:, i] += noise + np.einsum("nmk,mk->n", Lam, bias_z)**2
     sd = np.rad2deg(np.sqrt(var.mean(0)))
     return (sd.tolist() if np.all(sd < 180) else None), sig      # beyond 180 deg: numerically unidentifiable

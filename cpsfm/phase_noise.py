@@ -2,7 +2,8 @@
 
 Source: https://wiki.analog.com/university/tools/pluto/users/phase_noise (page approved 10 Jun 2019).
 Spot-noise tables printed on its two R&S FSWP captures, carrier 502.0007 MHz, dBc/Hz.
-S_phi(f) = 2*10^(L/10) = sum_i c_i f^-i; scaled to another carrier by (fc/502.0007 MHz)^2 (ASSUMPTION).
+S_phi(f) = 2*10^(L/10) = sum_i c_i f^-i; scaled to another carrier by (fc/502.0007 MHz)^2 (ASSUMPTION; treat the scaled level as a +-5 dB band, because
+noise outside the synthesiser's loop bandwidth need not scale with the multiplication ratio).
 """
 import numpy as np
 from scipy.optimize import least_squares

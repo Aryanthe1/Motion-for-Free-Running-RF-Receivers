@@ -25,9 +25,11 @@ for r in d["cases"]:
         "path_wavelengths": float(np.linalg.norm(np.diff(b, axis=0), axis=1).sum() / lam),
         "displacement_wavelengths": float(np.linalg.norm(b[:, None] - b[None, ::40], axis=2).max() / lam),
         "heldout_phase_change_rms_deg": float(np.sqrt(np.mean(swing**2))), "K": {}})
-    rows[r["name"]]["K"][r["K"]] = {"succeeds": bool(ok), "err_deg": float(e[i]), "ratio_60deg": ratio,
+    cnd = r["heldout_rms_deg_integer_ok"]
+    rows[r["name"]]["K"][r["K"]] = {"succeeds": bool(ok), "integer_success": r["integer_success"],
+        "err_given_success_deg": None if cnd is None else cnd[i], "err_deg": float(e[i]), "ratio_60deg": ratio,
         "worst_target_ratio": float(np.max(e / np.array(r["crb_full_deg"]))), "workable": bool(ok and ratio <= crit["g1_factor"])}
 json.dump(rows, open("results/wp3/lab.json", "w"), indent=1)
 for n, v in rows.items():
     print(f"{n:16s} sep {v['max_separation_m']:.2f} m  path {v['path_wavelengths']:.2f} lam  disp {v['displacement_wavelengths']:.2f} lam  swing {v['heldout_phase_change_rms_deg']:.0f} deg | "
-          + "  ".join(f"K{k}: {x['err_deg']:.2f} ratio {x['ratio_60deg']:.1f} worst {x['worst_target_ratio']:.1f} {'OK' if x['workable'] else 'no'}" for k, x in v["K"].items()))
+          + "  ".join(f"K{k}: int {x['integer_success']:.3f} cond {x['err_given_success_deg']:.2f} all {x['err_deg']:.2f} ratio {x['ratio_60deg']:.1f} worst {x['worst_target_ratio']:.1f} {'OK' if x['workable'] else 'no'}" for k, x in v["K"].items()))
