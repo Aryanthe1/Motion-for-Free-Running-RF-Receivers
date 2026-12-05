@@ -1,4 +1,4 @@
-"""python run.py {step0|wp1|wp2|all|wp3} {quick|full}. "all" excludes wp3 (full run needs authorisation). GPU only unless CPSFM_DEVICE is set."""
+"""python run.py {step0|wp1|wp2|all|wp3} {quick|mid|full}. mid is the 1000-run memory and timing test. "all" excludes wp3 (full run needs authorisation). GPU only unless CPSFM_DEVICE is set."""
 import os, sys, json, time, platform
 os.environ.setdefault("CPSFM_DEVICE", "gpu")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")     # we thread over chunks instead
@@ -13,6 +13,29 @@ def save(exp, mode, cfg, data, fig=None):
               open(f"{d}/{mode}.json", "w"), indent=1)
     if fig:
         fig.suptitle(f"SIMULATION: {exp} ({mode})"); fig.tight_layout(); fig.savefig(f"{d}/{mode}.png", dpi=130); plt.close(fig)
+
+def host_peak_MB():
+    """Peak working set of this process so far (Windows); None elsewhere."""
+    if os.name != "nt":
+        return None
+    import ctypes
+    from ctypes import wintypes
+    class C(ctypes.Structure):
+        _fields_ = [("cb", wintypes.DWORD), ("faults", wintypes.DWORD)] + [(n, ctypes.c_size_t) for n in
+                    ("PeakWorkingSetSize", "WorkingSetSize", "a", "b", "c", "d", "e", "f")]
+    k = ctypes.windll.kernel32; k.GetCurrentProcess.restype = wintypes.HANDLE
+    c = C(); c.cb = ctypes.sizeof(C)
+    ctypes.windll.psapi.GetProcessMemoryInfo(wintypes.HANDLE(k.GetCurrentProcess()), ctypes.byref(c), c.cb)
+    return c.PeakWorkingSetSize / 2**20
+
+def measured(fn):
+    """Run one case from an empty GPU pool; the pool's size afterwards is its high-water mark."""
+    if B.GPU:
+        B.xp.get_default_memory_pool().free_all_blocks(); B.xp.fft.config.get_plan_cache().clear()
+    r = fn()
+    r["gpu_pool_MB"] = B.xp.get_default_memory_pool().total_bytes() / 2**20 if B.GPU else None
+    r["host_peak_MB"] = host_peak_MB()
+    return r
 
 def step0(mode, cfg):
     c = cfg[mode]; bw, snr, seed = cfg["bw_MHz"] * 1e6, cfg["snr_db"], cfg["seed"]
@@ -144,7 +167,7 @@ def wp3(mode, cfg):
         for K in sw["K"]:
             c = {**cfg["base"], "runs": runs, **{k: v for k, v in sw.items() if k not in ("name", "K")}}
             key = json.loads(json.dumps(["wp3", sw["name"], K, base_seed + K, c]))
-            r = checkpoint(ck, key, lambda: W.run_case(c, K, base_seed + K))
+            r = checkpoint(ck, key, lambda: measured(lambda: W.run_case(c, K, base_seed + K)))
             r["name"] = sw["name"]; rows.append(r)
             i = r["target_rel_deg"].index(60) if c["D"] == 2 else 0
             j = int(np.argmax(r["heldout_rms_deg"]))
@@ -153,7 +176,7 @@ def wp3(mode, cfg):
                   f"| 60deg err|ok {float('nan') if r['heldout_rms_deg_integer_ok'] is None else r['heldout_rms_deg_integer_ok'][i]:7.2f} all {r['heldout_rms_deg'][i]:7.2f} crbA {at('crb_awgn_deg', i):6.3f} crbF {at('crb_full_deg', i):6.3f} "
                   f"| worst {r['heldout_rms_deg'][j]:7.2f} @{r['target_rel_deg'][j]:4d} cdop {at('cdop', j):5.2f} crbF {at('crb_full_deg', j):6.2f} "
                   f"| raw {at('crb_raw_deg', i):6.3f} box {r['truth_inside_timing_box']:.2f} "
-                  f"| slips {r['slips_true']} det {r['slips_detected']} false {r['slip_false_flags']} | {r['wall_s']:.1f}s", flush=True)
+                  f"| slips {r['slips_true']} det {r['slips_detected']} false {r['slip_false_flags']} | {r['wall_s']:.1f}s | gpu {r.get('gpu_pool_MB') or 0:.0f} MB host {r.get('host_peak_MB') or 0:.0f} MB", flush=True)
     fig, ax = plt.subplots(1, 3, figsize=(13, 3.6))
     for name, col in [("awgn_only", "C0"), ("nominal_pluto", "C3"), ("stress_minus80", "C1"), ("mp_20dB_tape", "C4")]:
         rr = [r for r in rows if r["name"] == name]

@@ -27,6 +27,6 @@
 - [x] Detector thresholds frozen (pre-screen and residual whiteness)
 - [x] Pluto capture at 40 MS/s checked in documentation (Maia SDR on paper; 4 MHz fallback)
 - [ ] Capture tried on hardware
-- [ ] WP3 stage 2: full run for gate G1 (approved to follow the two items above; time and memory test at 1000 runs first)
+- [ ] WP3 stage 2 (deferred, not run): G1 not yet evaluated. 1000-run memory and time test done (`results/wp3/mid.json`); `python run.py wp3 full`, then `tools/nearfield_check.py full` and `tools/summarise_stage2.py full` (summariser not yet tried)
 - [x] Hardware plan: near field (decided)
 - [ ] WP4 to WP10 (not started)

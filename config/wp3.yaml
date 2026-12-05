@@ -21,6 +21,7 @@ base:
   window: null
 modes:
   quick: {runs: 400}
+  mid:   {runs: 1000, seed: 9000}     # memory and timing test before the full run
   full:  {runs: 4000, seed: 5000}     # new seed base: the detector thresholds were chosen on seeds 109..4109
 seed: 100
 # pass criteria, fixed before running: a K "succeeds" if integer success >= 0.99 and ambiguous fraction <= 0.01
