@@ -185,7 +185,8 @@ def simulate(c, K, seed, targets_rel, chunk=3000):
         return d
     dr = dd_truth(e); drt = dd_truth(ut * rng_t)
     truth = {"u": u, "b": bn, "targets": ut, "dd": -KAPPA * (dr[:, :, 1:] - dr[:, :, :1]),
-             "dd_target": -KAPPA * (drt - dr[:, :, :1]), "bw_Hz": bw, "fc_Hz": FC, "burst_b": bb, "burst_t": tb.reshape(N, S_), "emit": emit}
+             "dd_target": -KAPPA * (drt - dr[:, :, :1]), "bw_Hz": bw, "fc_Hz": FC, "burst_b": bb, "burst_t": tb.reshape(N, S_), "emit": emit,
+             "emitters": e, "target_pos": ut * rng_t}
     return obs, truth
 
 def rotate_target(u, rel):

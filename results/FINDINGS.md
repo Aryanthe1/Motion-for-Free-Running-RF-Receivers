@@ -5,6 +5,7 @@
 Sources: `docs/proof.md`, exact checks `docs/check_proof.py`, Monte Carlo `results/wp2/full.json` (config `config/wp2.yaml`, seed 0, 10^5 geometries per rank case, 500 × 200 starts per uniqueness case).
 
 1. **C2b-2D (K ≥ 5) and the K ≥ 9 count in 3D: supported.** Proven, with simulation evidence. Fraction identifiable is 0 at K = 3–4 (2D) and K = 6–8 (3D), and 1 from K = 5 (2D) and K = 9 (3D) upward. Multi-start LM finds a single solution (modulo rotation and reflection), equal to the truth, at K ≥ 5 (2D) and K ≥ 9 (3D). Below that there is a continuum.
+   - **Scope (stated explicitly, see `docs/proof.md`, "Scope of the minimum count"):** **Five emitters (2D), or nine in general position (3D), are the minimum when the oscillator phase is an arbitrary unknown at each epoch. Given a known oscillator spectrum, fewer emitters are weakly informative: 16–17° against 0.13° held-out error at the fitted Pluto noise level, about 130× worse. That is useless in practice, but not impossible.** With ideal oscillators (offset and drift only) the bound at K = 3 is 0.21°, and the rank minimum drops to 3 (2D) and 6 (3D).
 2. **Contradiction: "≥9 emitters over ≥3 elevation bands" is not sufficient in 3D.** The exact condition is that no quadric other than the sphere passes through all directions. With 9 emitters split 7/1/1 over 3 bands, the exact rank is 7 and the Monte Carlo gives 0% identifiable. Two tilted circles fail at any K. All-antipodal layouts need ≥6 pairs (10 fail, 12 pass). Suggested restatement: ≥9 directions in general position, e.g. no more than 5 on any one circle.
 3. **Contradiction: "non-coplanar motion" is the wrong condition.** The correct condition is that the baselines span R^D. Level flight with a fixed height offset is identifiable when integers are known. With the integer-free (phase-change) solver, the baseline **changes** must span R^D. A linear stage offset from zero baseline (2D) and level flight (3D) then fail with 0% identifiable. This matters for the lab plan's linear stage.
 4. **Radial-only motion fails at any K: supported** (0% in 2D and 3D).
@@ -36,7 +37,7 @@ G1 is error ≤ 2 × the **oscillator-inclusive** bound, K ≥ 5, no multipath: 
 - **Partial dependence that did exist:** `score.crb` is derived for double differences, the same data reduction the solver uses.
 - New check, `cpsfm/bound_raw.py`: Fisher matrix on the raw per-burst single differences, no double differences, its own forward model. With oscillator terms free per epoch it reproduces `score.crb` (K = 5 to 9). With the oscillator's continuity kept, it is lower by at most 5% at K = 5 (0.128 against 0.134°) and under 1% at K = 6 and 9. So an error/bound of 1.00 is not circular, and the data reduction loses little for K ≥ 5.
 - **Shared by generator and both bounds:** the noise spectrum and its covariance function (`cpsfm/phase_noise.py`). A test compares that covariance with a direct integral of the spectrum.
-- **K = 3 and 4:** the raw bound is finite (17.3° and 16.2° at nominal noise). C2b is a statement for arbitrary per-epoch receiver phase. With a known, continuous oscillator model, K < 5 is weakly informative rather than strictly unidentifiable. No such solver exists here.
+- **K = 3 and 4:** the raw bound is finite (17.3° and 16.2° at nominal noise). C2b wording, now explicit in WP2 item 1 and `docs/proof.md`: **Five emitters (2D), or nine in general position (3D), are the minimum when the oscillator phase is an arbitrary unknown at each epoch. Given a known oscillator spectrum, fewer emitters are weakly informative: 16–17° against 0.13° held-out error at the fitted Pluto noise level, about 130× worse. That is useless in practice, but not impossible.**
 
 ### The two bound fixes
 Diff and justification: `docs/bound_fixes.md`.
@@ -97,7 +98,7 @@ The solver, the bound and the C2b proof assume plane waves. At lab range this fa
 | near field, both receivers move | 6 | 8 |
 
 - Counts are the same with integers resolved or from phase changes only.
-- It is identifiable, but it is a **separate problem**, not a small extension: 2 or 3 unknowns per emitter, no unit-norm conic argument, no proof, and weak conditioning (median emitter range std about 1.1 m in 2D and 0.4 m in 3D for 0.18° phase noise over 200 epochs).
+- It is a **separate problem**, not a small extension: 2 or 3 unknowns per emitter, no unit-norm conic argument, no proof. **The counts below the far-field minimum are not usable** (near-field bounded check, below).
 - No near-field solver was built.
 
 **Fraunhofer distance 2D²/λ** (D = largest receiver separation over the record):
@@ -147,6 +148,71 @@ With several wavelengths of motion, the far-field solver needs ranges of the ord
 - 50-epoch independent windows: 0.35° (K = 5), 0.18° (K = 9) against 0.13° and 0.09° for the full record.
 - 3D, K = 9: smoke test only (one layout), 0.15° against 0.145°.
 - Cycle slips: 0 true slips and 0 false flags over 83 cases. The detector is tested only on an injected slip, and cannot see steps close to 2π.
+
+## Near-field bounded check (hardware plan: near field, decided by the user)
+
+`results/wp3/nearfield.json`, `cpsfm/nearfield.py`, `tools/nearfield_check.py`. Simulation, no multipath. **No near-field solver exists.** Model: receiver 1 static at the origin, receiver 2 moves, emitter positions unknown.
+
+### (a) Conditioning of emitter range
+2D, the earlier emitter directions, 1 m rotary arm, all emitters at the same range, 200 epochs. "DOP" = std / (single-difference burst noise in metres, 0.16 mm at 915 MHz), the same convention as CDOP. The 433 MHz DOPs are within 3% of these.
+
+| K | range | range std | cross-range std | range / cross-range | range DOP | cross DOP |
+|---|---|---|---|---|---|---|
+| 5 | 3 m | 13 mm | 1.65 mm | 6.7 | 78 | 10 |
+| 5 | 8 m | 98 mm | 4.5 mm | 17 | 598 | 28 |
+| 5 | 15 m | 317 mm | 8.7 mm | 31 | 1934 | 53 |
+| 9 | 3 m | 6 mm | 0.7 mm | 6.8 | 36 | 4 |
+| 9 | 15 m | 115 mm | 3.7 mm | 27 | 703 | 23 |
+
+(915 MHz. At 433 MHz the stds are about twice as large in metres.)
+- **Range is about one order of magnitude worse determined than cross-range at lab distances** (7× at 3 m, 30× at 15 m). The ratio grows in proportion to range, and range std grows with range squared. It is not "orders of magnitude" inside 15 m; it is 200× at 100 m.
+- **The held-out transfer pays a fixed price for solving for positions:** 2.4–2.6× the far-field bound at K = 5 (0.32–0.34° against 0.13°), 1.8–2.1× at K = 9 (0.17–0.20° against 0.09–0.10°). In 3D, K = 9 costs 3.7× (0.53° against 0.145°).
+- **This price does not shrink with range.** Each emitter keeps an unknown curvature (1/range) whose information does not depend on range, so at 1000 m the near-field bound is still 0.327° against 0.134°. A near-field solver should be used only where the far-field model is biased.
+
+### (b) Robustness of the counts
+Fraction of 2000 random geometries per case with full Fisher rank (tolerance 1e-9, columns normalised; 30 epochs):
+- **Count stable**, all at 100% from the claimed K and 0% below it, unchanged from 1e-8 to 1e-11: ranges 3–5, 10–15, 3–50 m; motion spread 0.05–1 m; directions in a 60° or 20° sector; the 1 m lab rotary arm. This holds for 4 (2D) and 5 (3D) with receiver 2 moving, with integers known or phase changes only, and for 6 (2D) and 8 (3D) with both receivers moving.
+- **Weaker:**
+  - Ranges 500–5000 m: K = 4 (2D) 62% (7% at 1e-8, 100% at 1e-11); 3D K = 5 86%.
+  - Small arm (0.05 m radius): 2D K = 4 98% (38% from phase changes only); 3D K = 5 90% (6%).
+- **Fails:**
+  - Linear stage (offset from receiver 1): 3D fails at every K tested (to 7), because rotation about the stage axis is a symmetry. 2D needs K = 5 (99.8%), or 6 from phase changes only (96.5%).
+  - Radial motion: 3D fails at every K; 2D needs K = 6.
+- **Rank is not usability.** Held-out bound in the lab arm geometry below the far-field minimum:
+
+| | 3 m | 8 m | 15 m |
+|---|---|---|---|
+| 2D K = 4 | 156–159° | 2260–2310° | 4440–4540° |
+| 3D K = 5 | 852° | 26500° | not invertible |
+| 3D K = 6 | 93° | 998° | 5277° |
+| 3D K = 7 | 18° | 143° | 603° |
+| 3D K = 8 | 1.8° | 32° | 150° |
+| 3D K = 9 | 0.55° | 0.53° | 0.53° |
+
+**The near-field counts 4 (2D) and 5 (3D) hold by rank, but are useless in practice.** The usable minimum is **5 (2D) and 9 (3D), the same as far field.** Below that, identifiability rests on curvature alone, which is a second-order effect at lab scale. Same pattern as the C2b qualification: weakly informative, not impossible, not usable. The user's premise that near field needs no more emitters than far field holds; it does not need fewer.
+- Both-receivers-moving counts (6 and 8) were checked by rank only, not by bound.
+
+### (c) Lab geometry: held-out error against the near-field bound
+1 m rotary arm, emitters at 3–15 m (K = 5: 4.2–14.9 m; K = 9: 4.8–13.1 m), target at 8 m, 400 runs, the full IQ generator and the existing processing to double differences.
+- **Oracle estimator:** weighted Levenberg–Marquardt started within 5 cm of the truth, integers given. It shows whether the bound can be reached. It is **not** the solver: it has no initialisation, integer search or ambiguity check.
+- Integer success is therefore given, not tested, and the error given success equals the error over all runs.
+
+| carrier | K | converged | 60° error | near-field bound | worst target err / bound | far-field bound | range error / bound (RMS) | far-field solver, stage 1 (success; given success) |
+|---|---|---|---|---|---|---|---|---|
+| 433 MHz | 5 | 100% | 0.323° | 0.333° | 0.99 | 0.130° | 0.29 / 0.29 m | 100%; 8.26° |
+| 433 MHz | 9 | 100% | 0.177° | 0.188° | 0.95 | 0.093° | 0.14 / 0.14 m | 100%; 12.2° |
+| 915 MHz | 5 | 100% | 0.338° | 0.342° | 1.00 | 0.134° | 0.14 / 0.14 m | 41.7%; 17.5° |
+| 915 MHz | 9 | 100% | 0.193° | 0.194° | 1.00 | 0.096° | 0.07 / 0.07 m | 100%; 25.7° |
+
+- **The near-field bound is reached locally** at K = 5 and 9, both carriers, every target. Emitter range errors equal their bound.
+- **K = 4 (not in the table):** bound about 300°. The oracle fit's 5–9° only reflects the 5 cm start, not the data.
+- Against the far-field solver on the same scenario, the near-field model removes a 25–75× error excess.
+
+### Verdict on item 1
+- (a) **Holds with a cost.** Range is 7–30× worse determined than cross-range at 3–15 m, and transfer costs 2–2.6× the far-field bound (3.7× in 3D).
+- (b) **Holds by rank, not in practice.** Usable minimum 5 (2D) and 9 (3D). Linear and radial motion fail in 3D.
+- (c) **Holds** for K = 5 and 9 at both carriers, given a start near the truth and correct integers.
+- **Open for the solver:** initialisation without truth, integer resolution and ambiguity detection under near-field curvature, and multipath. None of these is covered here.
 
 ## Second review round: reporting, mismatch, FDMA bound
 
@@ -225,3 +291,4 @@ Second review round: no solver change. Added the clock offset to the FDMA bound,
 13. Motion changes by less than half a cycle of double-difference phase per epoch (needed for unwrapping).
 14. Burst emission times are exactly nominal, except in the mismatch cases.
 15. FDMA bound: the receivers' clock offset is exactly offset plus rate, and delay and phase errors of a burst are uncorrelated.
+16. Near-field check: the generator and the near-field bound and oracle fit share the exact-range model, receiver 1 static at the origin, and the per-epoch noise covariance (`score.noise_model`).

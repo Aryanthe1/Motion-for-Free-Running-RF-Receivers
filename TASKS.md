@@ -19,8 +19,9 @@
 - [x] Timing-prior box sweep
 - [x] Conditional / success / all-runs reporting; stage-1 table re-reported
 - [x] Model-mismatch tests; FDMA bound with clock offset; 502 MHz scaling stated as a band
-- [ ] Near-field bounded check (user will return to it)
-- [ ] C2b wording in `docs/proof.md` and FINDINGS (user will return to it)
+- [x] Near-field bounded check: conditioning, count robustness, lab bound with oracle fit (`results/wp3/nearfield.json`)
+- [x] C2b wording in `docs/proof.md` and FINDINGS, with the constrained-oscillator rank check
+- [ ] Near-field solver (awaiting authorisation)
 - [ ] WP3 stage 2: full run for gate G1 (approved to follow the two items above; time and memory test at 1000 runs first)
 - [x] Hardware plan: near field (decided)
 - [ ] WP4 to WP10 (not started)
