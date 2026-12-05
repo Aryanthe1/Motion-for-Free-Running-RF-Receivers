@@ -7,7 +7,8 @@ Everything here is simulation or proof. Nothing is measured on hardware.
 ```
 .venv\Scripts\python run.py all quick      # minutes
 .venv\Scripts\python run.py all full       # paper-grade Monte Carlo
-.venv\Scripts\python -m pytest -q          # regression and WP2 tests
+.venv\Scripts\python run.py wp3 quick      # WP3 stage 1; "all" excludes wp3
+.venv\Scripts\python -m pytest -q          # regression, WP2 and WP3 tests
 ```
 
 `run.py` also takes `step0`, `wp1` or `wp2` in place of `all`. A `Makefile` with the same targets is kept, but `make` is not installed on this machine.

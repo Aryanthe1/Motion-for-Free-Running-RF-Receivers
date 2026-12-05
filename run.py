@@ -1,4 +1,4 @@
-"""python run.py {step0|wp1|wp2|all} {quick|full}. GPU only unless CPSFM_DEVICE is set."""
+"""python run.py {step0|wp1|wp2|all|wp3} {quick|full}. "all" excludes wp3 (full run needs authorisation). GPU only unless CPSFM_DEVICE is set."""
 import os, sys, json, time, platform
 os.environ.setdefault("CPSFM_DEVICE", "gpu")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")     # we thread over chunks instead
@@ -132,6 +132,40 @@ def wp2(mode, cfg):
     ax[0].legend()
     save("wp2", mode, cfg, {"rank_mc": rank, "uniqueness": un, "wall_s_this_session": {"rank": t1 - t0, "uniq": time.time() - t1}}, fig)
     print("wall s this session: rank", round(t1 - t0), "uniq", round(time.time() - t1))
+
+def wp3(mode, cfg):
+    from cpsfm import wp3 as W, sim
+    runs = cfg["modes"][mode]["runs"]; os.makedirs("results/wp3", exist_ok=True)
+    ck = f"results/wp3/{mode}_cases.jsonl"; t0 = time.time(); rows = []
+    motion = {k: sim.motion_check(k) for k in ["rotary", "linear", "random", "radial"]}
+    print("motion over the record (wavelengths):", {k: (round(v["path_wavelengths"], 2), round(v["span_wavelengths"], 2)) for k, v in motion.items()})
+    for sw in cfg["sweeps"]:
+        for K in sw["K"]:
+            c = {**cfg["base"], "runs": runs, **{k: v for k, v in sw.items() if k not in ("name", "K")}}
+            key = json.loads(json.dumps(["wp3", sw["name"], K, cfg["seed"] + K, c]))
+            r = checkpoint(ck, key, lambda: W.run_case(c, K, cfg["seed"] + K))
+            r["name"] = sw["name"]; rows.append(r)
+            i = r["target_rel_deg"].index(60) if c["D"] == 2 else 0
+            j = int(np.argmax(r["heldout_rms_deg"]))
+            at = lambda k, n: float("nan") if r[k] is None else r[k][n]
+            print(f"{sw['name']:17s} K{K} int {r['integer_success']:.3f} amb {r['ambiguous_fraction']:.3f} "
+                  f"| 60deg err {r['heldout_rms_deg'][i]:7.2f} crbA {at('crb_awgn_deg', i):6.3f} crbF {at('crb_full_deg', i):6.3f} "
+                  f"| worst {r['heldout_rms_deg'][j]:7.2f} @{r['target_rel_deg'][j]:4d} cdop {at('cdop', j):5.2f} crbF {at('crb_full_deg', j):6.2f} "
+                  f"| slips {r['slips_true']} det {r['slips_detected']} false {r['slip_false_flags']} | {r['wall_s']:.1f}s", flush=True)
+    fig, ax = plt.subplots(1, 3, figsize=(13, 3.6))
+    for name, col in [("awgn_only", "C0"), ("better_ref_1e-10", "C1"), ("nominal_1e-9", "C3"), ("mp_20dB", "C4")]:
+        rr = [r for r in rows if r["name"] == name]
+        K = [r["K"] for r in rr]
+        ax[0].plot(K, [r["integer_success"] * (1 - r["ambiguous_fraction"]) for r in rr], "o-", color=col, label=name)
+        for a, pick in ((ax[1], lambda r: r["target_rel_deg"].index(60)), (ax[2], lambda r: int(np.argmax(r["heldout_rms_deg"])))):
+            a.semilogy(K, [r["heldout_rms_deg"][pick(r)] for r in rr], "o-", color=col, label=name)
+            a.semilogy(K, [np.nan if r["crb_full_deg"] is None else r["crb_full_deg"][pick(r)] for r in rr], "--", color=col)
+    ax[0].set(xlabel="K", ylabel="integers right and unambiguous"); ax[1].set(xlabel="K", ylabel="held-out RMS (deg), 60 deg target")
+    ax[2].set(xlabel="K", ylabel="held-out RMS (deg), worst target"); ax[0].legend(fontsize=7)
+    ax[1].set_title("dashed: bound incl. oscillator noise", fontsize=8)
+    wall = time.time() - t0
+    save("wp3", mode, cfg, {"motion": motion, "cases": rows, "wall_s_total_cases": sum(r["wall_s"] for r in rows)}, fig)
+    print(f"wall s this session {wall:.0f}; sum of case times {sum(r['wall_s'] for r in rows):.0f}")
 
 if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else "all"; mode = sys.argv[2] if len(sys.argv) > 2 else "quick"

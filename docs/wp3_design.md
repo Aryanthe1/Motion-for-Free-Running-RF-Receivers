@@ -1,6 +1,8 @@
 # WP3 design: batched stage-B pipeline, estimator, solver and gauge handling
 
-Status: **design only, nothing built or run.** Numbers quoted come from runs already in `results/` and are labelled as such. Everything else is a plan.
+Status: **superseded in part by the stage-1 build** (see `results/FINDINGS.md`). Changes: slot drift is corrected from a repeated reference burst (not 3.1); double differences, not single differences, are unwrapped (not 3.3); no near-field tier 2; windows are independent; the nominal oscillator is ADEV 1e-9. The text below is the original design.
+
+Original status: design only. Numbers quoted come from runs already in `results/` and are labelled as such. Everything else is a plan.
 
 ## 1. Shapes and data flow
 

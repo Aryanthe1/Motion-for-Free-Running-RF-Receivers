@@ -11,6 +11,7 @@
 - [ ] WP2 singular-value histograms: code stores binned counts; they appear at the next full WP2 run
 - [x] Project repository: this one (Motion-for-Free-Running-RF-Receivers)
 - [x] Rank step stays on CPU; measured and written into `docs/precision.md`
-- [ ] WP3 decisions: slot spacing and epoch rate; phase-noise split; known inputs for the gauge
-- [ ] WP3 build (not started)
+- [x] WP3 decisions (timing, oscillator model, gauge inputs)
+- [x] WP3 stage 1: build and reduced sweep (`results/wp3/stage1.md`)
+- [ ] WP3 stage 2: full run for gate G1 (awaiting your review and G1 wording)
 - [ ] WP4 to WP10 (not started)
