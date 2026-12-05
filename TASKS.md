@@ -9,7 +9,8 @@
 
 ## Open
 - [ ] WP2 singular-value histograms: code stores binned counts; they appear at the next full WP2 run
-- [ ] Git commits: blocked, `sim_v4/` is ignored by the `C:\dev` repository
+- [x] Project repository: this one (Motion-for-Free-Running-RF-Receivers)
+- [x] Rank step stays on CPU; measured and written into `docs/precision.md`
 - [ ] WP3 decisions: slot spacing and epoch rate; phase-noise split; known inputs for the gauge
 - [ ] WP3 build (not started)
 - [ ] WP4 to WP10 (not started)

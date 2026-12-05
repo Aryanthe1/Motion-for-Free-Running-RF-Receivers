@@ -41,3 +41,17 @@ GPU wall time for 100000 bursts (generation and estimator): 0.46 s in float32, 0
 | Baseline search | float64 | Not tested in float32 |
 
 The float64 rows are chosen from numerical requirements. They have not been compared against float32 runs.
+
+## Where rank determination runs
+
+Rank determination stays **float64 on CPU**, while the burst pipeline is **float32 on GPU**: consumer cards are slow at float64, and these matrices are small. The GPU-only rule applies to the burst pipeline, not to small-matrix linear algebra. This is a permanent choice.
+
+Measured by `tools/benchmark_rank.py` (`results/step0/rank_benchmark.json`): case 3D, K = 9, 100000 geometries, seed 0, one run each.
+
+| What | CPU (20 threads) | GPU |
+|---|---|---|
+| Whole rank case, float64 | 0.28 s | 7.36 s |
+| SVD alone, 20000 matrices of 18x18, float32 | 0.032 s | 0.049 s |
+| Same, float64 | 0.031 s | 0.804 s |
+
+The whole case is 26 times faster on CPU. On the GPU, float64 SVD is 16 times slower than float32. The GPU is also no faster than the CPU in float32 at this size, so both reasons apply. This measurement does not separate card hardware from the CuPy batched-SVD implementation.

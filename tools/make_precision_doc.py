@@ -51,3 +51,21 @@ GPU wall time for {c['full']['bursts']} bursts (generation and estimator): {w['f
 The float64 rows are chosen from numerical requirements. They have not been compared against float32 runs.
 """)
 print("worst diff/SE", worst)
+
+# ---- rank determination (appended section), from results/step0/rank_benchmark.json
+r = json.load(open("results/step0/rank_benchmark.json")); rc, k = r["rank_case"], r["svd_kernel"]["wall_s"]
+open("docs/precision.md", "a", encoding="utf-8").write(f"""
+## Where rank determination runs
+
+Rank determination stays **float64 on CPU**, while the burst pipeline is **float32 on GPU**: consumer cards are slow at float64, and these matrices are small. The GPU-only rule applies to the burst pipeline, not to small-matrix linear algebra. This is a permanent choice.
+
+Measured by `tools/benchmark_rank.py` (`results/step0/rank_benchmark.json`): case {r['case']['D']}D, K = {r['case']['K']}, {r['geometries']} geometries, seed {r['seed']}, one run each.
+
+| What | CPU ({r['cpu_threads']} threads) | GPU |
+|---|---|---|
+| Whole rank case, float64 | {rc['cpu']['wall_s']:.2f} s | {rc['gpu']['wall_s']:.2f} s |
+| SVD alone, {r['svd_kernel']['matrices']} matrices of {r['svd_kernel']['shape'][0]}x{r['svd_kernel']['shape'][1]}, float32 | {k['cpu_float32']:.3f} s | {k['gpu_float32']:.3f} s |
+| Same, float64 | {k['cpu_float64']:.3f} s | {k['gpu_float64']:.3f} s |
+
+The whole case is {rc['gpu']['wall_s']/rc['cpu']['wall_s']:.0f} times faster on CPU. On the GPU, float64 SVD is {k['gpu_float64']/k['gpu_float32']:.0f} times slower than float32. The GPU is also no faster than the CPU in float32 at this size, so both reasons apply. This measurement does not separate card hardware from the CuPy batched-SVD implementation.
+""")

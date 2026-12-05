@@ -15,3 +15,9 @@ Sources: `docs/proof.md`, exact checks `docs/check_proof.py`, Monte Carlo `resul
 ## WP1 and step 0 (gate: passed)
 
 All regression tests pass on CPU and GPU. Original values reproduced: fim5 K = 3 known 0.20°, K = 5 unknown 1.25°, K = 4 not identifiable. ambig K = 9, 13°, ±1 m: 98.3%. Estimator within 3% of the CRB at 10 and 20 dB (full run). float32 against float64 differs by at most 0.0002 Monte Carlo standard errors.
+
+## Before WP3: a flaw in the design (results/wp3/precheck.json, seed 21)
+
+- The frequency-offset estimate from one burst has a standard deviation of 32.7 Hz (20 dB, 20 MHz). Correcting switched-transmitter slot drift with it alone (design section 3.1) leaves about 34 deg at 1 ms slots and 3.4 deg at 0.1 ms (K = 5, last slot, independent errors assumed). Too large at 1 ms.
+- Proposed fix, **not yet simulated**: repeat the reference emitter at the end of each epoch and take the drift rate from its phase change, using the burst estimate only to pick the cycle.
+- Design section 3.3 also needs changing: single differences carry the receivers' frequency offset and cannot be unwrapped across epochs. Unwrap double differences after slot correction.
