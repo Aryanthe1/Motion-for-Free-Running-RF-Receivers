@@ -1,0 +1,41 @@
+{
+ "SIMULATION": true,
+ "what": "stage A: IQ generation + estimator, wall seconds",
+ "bursts": 100000,
+ "config": {
+  "quick": {
+   "bursts": 10000,
+   "precision_bursts": 4000
+  },
+  "full": {
+   "bursts": 100000,
+   "precision_bursts": 40000
+  },
+  "seed": 11,
+  "bw_MHz": 20,
+  "snr_db": 20
+ },
+ "cpu": {
+  "wall_s": {
+   "float32": 13.822442499999852,
+   "float64": 20.713914999999815
+  },
+  "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+  "numpy": "2.4.6",
+  "runs_each": 1,
+  "note": "single process, NumPy default threading"
+ },
+ "gpu": {
+  "wall_s": {
+   "float32": 0.4628846999999041,
+   "float64": 0.5918183999999655
+  },
+  "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "source": "results/step0/full.json",
+  "runs_each": 1
+ },
+ "cpu_over_gpu": {
+  "float32": 29.86152383088643,
+  "float64": 35.00045791073921
+ }
+}

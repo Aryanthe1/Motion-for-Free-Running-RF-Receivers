@@ -1,0 +1,565 @@
+{
+ "SIMULATION": true,
+ "mode": "full",
+ "device": "gpu",
+ "config": {
+  "quick": {
+   "crb_bursts": 5000,
+   "e1_trials": 400,
+   "sweep_trials": 300
+  },
+  "full": {
+   "crb_bursts": 100000,
+   "e1_trials": 20000,
+   "sweep_trials": 20000
+  },
+  "seed": 1
+ },
+ "fim5": {
+  "grid": [
+   {
+    "motion": "static",
+    "emitters": 1,
+    "sd_deg": null
+   },
+   {
+    "motion": "static",
+    "emitters": 2,
+    "sd_deg": null
+   },
+   {
+    "motion": "static",
+    "emitters": 3,
+    "sd_deg": null
+   },
+   {
+    "motion": "static",
+    "emitters": 4,
+    "sd_deg": null
+   },
+   {
+    "motion": "static",
+    "emitters": 5,
+    "sd_deg": null
+   },
+   {
+    "motion": "static",
+    "emitters": 6,
+    "sd_deg": null
+   },
+   {
+    "motion": "static",
+    "emitters": 7,
+    "sd_deg": null
+   },
+   {
+    "motion": "known",
+    "emitters": 1,
+    "sd_deg": null
+   },
+   {
+    "motion": "known",
+    "emitters": 2,
+    "sd_deg": null
+   },
+   {
+    "motion": "known",
+    "emitters": 3,
+    "sd_deg": 0.2
+   },
+   {
+    "motion": "known",
+    "emitters": 4,
+    "sd_deg": 0.2
+   },
+   {
+    "motion": "known",
+    "emitters": 5,
+    "sd_deg": 0.19
+   },
+   {
+    "motion": "known",
+    "emitters": 6,
+    "sd_deg": 0.19
+   },
+   {
+    "motion": "known",
+    "emitters": 7,
+    "sd_deg": 0.19
+   },
+   {
+    "motion": "unknown",
+    "emitters": 1,
+    "sd_deg": null
+   },
+   {
+    "motion": "unknown",
+    "emitters": 2,
+    "sd_deg": null
+   },
+   {
+    "motion": "unknown",
+    "emitters": 3,
+    "sd_deg": null
+   },
+   {
+    "motion": "unknown",
+    "emitters": 4,
+    "sd_deg": null
+   },
+   {
+    "motion": "unknown",
+    "emitters": 5,
+    "sd_deg": 1.25
+   },
+   {
+    "motion": "unknown",
+    "emitters": 6,
+    "sd_deg": 1.13
+   },
+   {
+    "motion": "unknown",
+    "emitters": 7,
+    "sd_deg": 1.11
+   }
+  ],
+  "amp": [
+   {
+    "radius_cm": 2,
+    "known_3": 1.15,
+    "unknown_5": 1.55
+   },
+   {
+    "radius_cm": 5,
+    "known_3": 0.48,
+    "unknown_5": 1.29
+   },
+   {
+    "radius_cm": 10,
+    "known_3": 0.28,
+    "unknown_5": 1.26
+   },
+   {
+    "radius_cm": 25,
+    "known_3": 0.2,
+    "unknown_5": 1.25
+   },
+   {
+    "radius_cm": 50,
+    "known_3": 0.19,
+    "unknown_5": 1.26
+   }
+  ],
+  "cdop": [
+   {
+    "spread_deg": 30,
+    "cdop": 1420.66
+   },
+   {
+    "spread_deg": 60,
+    "cdop": 100.23
+   },
+   {
+    "spread_deg": 90,
+    "cdop": 22.37
+   },
+   {
+    "spread_deg": 120,
+    "cdop": 8.09
+   },
+   {
+    "spread_deg": 180,
+    "cdop": 2.27
+   },
+   {
+    "spread_deg": 240,
+    "cdop": 1.12
+   },
+   {
+    "spread_deg": 300,
+    "cdop": 0.79
+   },
+   {
+    "spread_deg": 330,
+    "cdop": 0.84
+   }
+  ]
+ },
+ "fim6_nulldim": {
+  "2d_circle_K3": 3,
+  "2d_circle_K4": 2,
+  "2d_circle_K5": 1,
+  "2d_circle_K6": 1,
+  "2d_circle_K8": 1,
+  "2d_line_offset_K3": 3,
+  "2d_line_offset_K4": 2,
+  "2d_line_offset_K5": 1,
+  "2d_line_offset_K6": 1,
+  "2d_line_offset_K8": 1,
+  "2d_radial_K3": 3,
+  "2d_radial_K4": 3,
+  "2d_radial_K5": 3,
+  "2d_radial_K6": 3,
+  "2d_radial_K8": 3,
+  "3d_random_K7": 5,
+  "3d_random_K8": 4,
+  "3d_random_K9": 3,
+  "3d_random_K10": 3,
+  "3d_random_K12": 3,
+  "3d_band1_K14": 64,
+  "3d_band2_K14": 4,
+  "3d_band3_K14": 3,
+  "3d_bandrand_K14": 3,
+  "3d_planarmotion_K14": 8
+ },
+ "ambig": [
+  {
+   "phase_sd_deg": 2,
+   "prior_halfwidth_m": 0.1,
+   "K5": 0.9866666666666667,
+   "K6": 0.9966666666666667,
+   "K7": 1.0,
+   "K9": 1.0
+  },
+  {
+   "phase_sd_deg": 2,
+   "prior_halfwidth_m": 0.3,
+   "K5": 0.97,
+   "K6": 0.9966666666666667,
+   "K7": 1.0,
+   "K9": 1.0
+  },
+  {
+   "phase_sd_deg": 2,
+   "prior_halfwidth_m": 1.0,
+   "K5": 0.9266666666666666,
+   "K6": 0.9966666666666667,
+   "K7": 0.99,
+   "K9": 1.0
+  },
+  {
+   "phase_sd_deg": 7,
+   "prior_halfwidth_m": 0.1,
+   "K5": 0.9466666666666667,
+   "K6": 0.9866666666666667,
+   "K7": 0.9966666666666667,
+   "K9": 1.0
+  },
+  {
+   "phase_sd_deg": 7,
+   "prior_halfwidth_m": 0.3,
+   "K5": 0.91,
+   "K6": 0.9833333333333333,
+   "K7": 1.0,
+   "K9": 1.0
+  },
+  {
+   "phase_sd_deg": 7,
+   "prior_halfwidth_m": 1.0,
+   "K5": 0.6966666666666667,
+   "K6": 0.8966666666666666,
+   "K7": 0.9666666666666667,
+   "K9": 1.0
+  },
+  {
+   "phase_sd_deg": 13,
+   "prior_halfwidth_m": 0.1,
+   "K5": 0.88,
+   "K6": 0.9566666666666667,
+   "K7": 0.9833333333333333,
+   "K9": 1.0
+  },
+  {
+   "phase_sd_deg": 13,
+   "prior_halfwidth_m": 0.3,
+   "K5": 0.7766666666666666,
+   "K6": 0.9133333333333333,
+   "K7": 0.9666666666666667,
+   "K9": 0.9966666666666667
+  },
+  {
+   "phase_sd_deg": 13,
+   "prior_halfwidth_m": 1.0,
+   "K5": 0.4266666666666667,
+   "K6": 0.7766666666666666,
+   "K7": 0.8866666666666667,
+   "K9": 0.9833333333333333
+  }
+ ],
+ "crb": [
+  {
+   "B_MHz": 2.0,
+   "snr_db": 0,
+   "phase_over_crb": 8.463761746606245,
+   "delay_over_crb": 8.760522455328251
+  },
+  {
+   "B_MHz": 2.0,
+   "snr_db": 10,
+   "phase_over_crb": 1.0292450054125348,
+   "delay_over_crb": 1.0048834572043326
+  },
+  {
+   "B_MHz": 2.0,
+   "snr_db": 20,
+   "phase_over_crb": 1.0067454642921199,
+   "delay_over_crb": 0.9960697722040326
+  },
+  {
+   "B_MHz": 5.0,
+   "snr_db": 0,
+   "phase_over_crb": 1.65133904870983,
+   "delay_over_crb": 1.721098892737717
+  },
+  {
+   "B_MHz": 5.0,
+   "snr_db": 10,
+   "phase_over_crb": 1.0057059963810318,
+   "delay_over_crb": 1.0069371203060737
+  },
+  {
+   "B_MHz": 5.0,
+   "snr_db": 20,
+   "phase_over_crb": 1.0010490104909555,
+   "delay_over_crb": 1.0021671315084746
+  },
+  {
+   "B_MHz": 10.0,
+   "snr_db": 0,
+   "phase_over_crb": 1.1559197456960777,
+   "delay_over_crb": 1.160605118949393
+  },
+  {
+   "B_MHz": 10.0,
+   "snr_db": 10,
+   "phase_over_crb": 0.9997704874834359,
+   "delay_over_crb": 1.0024435439925081
+  },
+  {
+   "B_MHz": 10.0,
+   "snr_db": 20,
+   "phase_over_crb": 0.996243698836461,
+   "delay_over_crb": 0.9992936354657724
+  },
+  {
+   "B_MHz": 20.0,
+   "snr_db": 0,
+   "phase_over_crb": 1.0581038502709437,
+   "delay_over_crb": 1.1047030998133414
+  },
+  {
+   "B_MHz": 20.0,
+   "snr_db": 10,
+   "phase_over_crb": 1.0011190253923836,
+   "delay_over_crb": 1.001089628533774
+  },
+  {
+   "B_MHz": 20.0,
+   "snr_db": 20,
+   "phase_over_crb": 0.9984121976405996,
+   "delay_over_crb": 0.998298792300595
+  }
+ ],
+ "e1": [
+  {
+   "multipath": "none",
+   "B_MHz": 2.0,
+   "seed": 1599125911,
+   "dd_phase_sd_deg": 0.7961306955592089,
+   "dd_delay_sd_ps": 3774.3607482343173,
+   "fix_915": 0.114975,
+   "fix_433": 0.2409375
+  },
+  {
+   "multipath": "none",
+   "B_MHz": 5.0,
+   "seed": 3180110574,
+   "dd_phase_sd_deg": 0.5126241257694333,
+   "dd_delay_sd_ps": 1028.6005867242975,
+   "fix_915": 0.404275,
+   "fix_433": 0.7373375
+  },
+  {
+   "multipath": "none",
+   "B_MHz": 10.0,
+   "seed": 1511538800,
+   "dd_phase_sd_deg": 0.3599381383918097,
+   "dd_delay_sd_ps": 353.18488333521606,
+   "fix_915": 0.8784125,
+   "fix_433": 0.998975
+  },
+  {
+   "multipath": "none",
+   "B_MHz": 20.0,
+   "seed": 3287950961,
+   "dd_phase_sd_deg": 0.2536342492258394,
+   "dd_delay_sd_ps": 123.71634629978763,
+   "fix_915": 1.0,
+   "fix_433": 1.0
+  },
+  {
+   "multipath": "mild",
+   "B_MHz": 2.0,
+   "seed": 1792203536,
+   "dd_phase_sd_deg": 13.827166514534285,
+   "dd_delay_sd_ps": 5874.965391959395,
+   "fix_915": 0.075575,
+   "fix_433": 0.155875
+  },
+  {
+   "multipath": "mild",
+   "B_MHz": 5.0,
+   "seed": 2282668137,
+   "dd_phase_sd_deg": 13.621123525205597,
+   "dd_delay_sd_ps": 4526.034617451289,
+   "fix_915": 0.0982875,
+   "fix_433": 0.2073875
+  },
+  {
+   "multipath": "mild",
+   "B_MHz": 10.0,
+   "seed": 703714449,
+   "dd_phase_sd_deg": 13.0894458494829,
+   "dd_delay_sd_ps": 4210.797199003543,
+   "fix_915": 0.1052,
+   "fix_433": 0.21765
+  },
+  {
+   "multipath": "mild",
+   "B_MHz": 20.0,
+   "seed": 2954080912,
+   "dd_phase_sd_deg": 11.333006982278038,
+   "dd_delay_sd_ps": 3525.3671175719505,
+   "fix_915": 0.1230375,
+   "fix_433": 0.2559625
+  },
+  {
+   "multipath": "strong",
+   "B_MHz": 2.0,
+   "seed": 2344192162,
+   "dd_phase_sd_deg": 60.40133572934574,
+   "dd_delay_sd_ps": 46854.94759160709,
+   "fix_915": 0.0182375,
+   "fix_433": 0.0386125
+  },
+  {
+   "multipath": "strong",
+   "B_MHz": 5.0,
+   "seed": 1768264667,
+   "dd_phase_sd_deg": 59.4815772688048,
+   "dd_delay_sd_ps": 34823.65063718554,
+   "fix_915": 0.0195125,
+   "fix_433": 0.0408125
+  },
+  {
+   "multipath": "strong",
+   "B_MHz": 10.0,
+   "seed": 209677666,
+   "dd_phase_sd_deg": 56.399268875984816,
+   "dd_delay_sd_ps": 26774.312263454955,
+   "fix_915": 0.0189875,
+   "fix_433": 0.0406
+  },
+  {
+   "multipath": "strong",
+   "B_MHz": 20.0,
+   "seed": 2510097251,
+   "dd_phase_sd_deg": 52.076205225381514,
+   "dd_delay_sd_ps": 19015.5901737252,
+   "fix_915": 0.027275,
+   "fix_433": 0.0563125
+  }
+ ],
+ "e1_mpsweep": [
+  {
+   "reflection_db": -35,
+   "B_MHz": 10.0,
+   "seed": 3346425390,
+   "dd_phase_sd_deg": 1.4076769240857832,
+   "dd_delay_sd_ps": 561.6593948199893,
+   "fix_915": 0.6682125,
+   "fix_433": 0.9602375
+  },
+  {
+   "reflection_db": -30,
+   "B_MHz": 10.0,
+   "seed": 3120665195,
+   "dd_phase_sd_deg": 2.4629443719964588,
+   "dd_delay_sd_ps": 851.4687563902459,
+   "fix_915": 0.4746125,
+   "fix_433": 0.822775
+  },
+  {
+   "reflection_db": -25,
+   "B_MHz": 10.0,
+   "seed": 3333688345,
+   "dd_phase_sd_deg": 4.346122413700244,
+   "dd_delay_sd_ps": 1420.508571627806,
+   "fix_915": 0.2947625,
+   "fix_433": 0.576125
+  },
+  {
+   "reflection_db": -20,
+   "B_MHz": 10.0,
+   "seed": 3150182492,
+   "dd_phase_sd_deg": 7.680195348070357,
+   "dd_delay_sd_ps": 2502.953273455621,
+   "fix_915": 0.1699375,
+   "fix_433": 0.347775
+  },
+  {
+   "reflection_db": -15,
+   "B_MHz": 10.0,
+   "seed": 3304239680,
+   "dd_phase_sd_deg": 13.749576429565208,
+   "dd_delay_sd_ps": 4409.020207714331,
+   "fix_915": 0.09755,
+   "fix_433": 0.20605
+  },
+  {
+   "reflection_db": -35,
+   "B_MHz": 20.0,
+   "seed": 4005483228,
+   "dd_phase_sd_deg": 1.2030353957237712,
+   "dd_delay_sd_ps": 392.1374323498515,
+   "fix_915": 0.832625,
+   "fix_433": 0.9985
+  },
+  {
+   "reflection_db": -30,
+   "B_MHz": 20.0,
+   "seed": 2479433369,
+   "dd_phase_sd_deg": 2.105190454461021,
+   "dd_delay_sd_ps": 678.052055242581,
+   "fix_915": 0.57045,
+   "fix_433": 0.909925
+  },
+  {
+   "reflection_db": -25,
+   "B_MHz": 20.0,
+   "seed": 4017928427,
+   "dd_phase_sd_deg": 3.7374124948694707,
+   "dd_delay_sd_ps": 1191.8387757309479,
+   "fix_915": 0.342475,
+   "fix_433": 0.657175
+  },
+  {
+   "reflection_db": -20,
+   "B_MHz": 20.0,
+   "seed": 2450214062,
+   "dd_phase_sd_deg": 6.680577543924457,
+   "dd_delay_sd_ps": 2096.0526026640932,
+   "fix_915": 0.2024,
+   "fix_433": 0.4092875
+  },
+  {
+   "reflection_db": -15,
+   "B_MHz": 20.0,
+   "seed": 3980002994,
+   "dd_phase_sd_deg": 11.850489246718183,
+   "dd_delay_sd_ps": 3727.8165587167987,
+   "fix_915": 0.11365,
+   "fix_433": 0.2376875
+  }
+ ]
+}

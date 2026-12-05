@@ -1,0 +1,7 @@
+cupy-cuda12x==14.2.0
+matplotlib==3.11.2
+numpy==2.4.6
+pytest==9.2.0
+PyYAML==6.0.4
+scipy==1.17.1
+sympy==1.14.0

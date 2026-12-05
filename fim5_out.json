@@ -1,0 +1,170 @@
+{
+ "grid": [
+  {
+   "motion": "static",
+   "emitters": 1,
+   "sd_deg": null
+  },
+  {
+   "motion": "static",
+   "emitters": 2,
+   "sd_deg": null
+  },
+  {
+   "motion": "static",
+   "emitters": 3,
+   "sd_deg": null
+  },
+  {
+   "motion": "static",
+   "emitters": 4,
+   "sd_deg": null
+  },
+  {
+   "motion": "static",
+   "emitters": 5,
+   "sd_deg": null
+  },
+  {
+   "motion": "static",
+   "emitters": 6,
+   "sd_deg": null
+  },
+  {
+   "motion": "static",
+   "emitters": 7,
+   "sd_deg": null
+  },
+  {
+   "motion": "known",
+   "emitters": 1,
+   "sd_deg": null
+  },
+  {
+   "motion": "known",
+   "emitters": 2,
+   "sd_deg": null
+  },
+  {
+   "motion": "known",
+   "emitters": 3,
+   "sd_deg": 0.2
+  },
+  {
+   "motion": "known",
+   "emitters": 4,
+   "sd_deg": 0.2
+  },
+  {
+   "motion": "known",
+   "emitters": 5,
+   "sd_deg": 0.19
+  },
+  {
+   "motion": "known",
+   "emitters": 6,
+   "sd_deg": 0.19
+  },
+  {
+   "motion": "known",
+   "emitters": 7,
+   "sd_deg": 0.19
+  },
+  {
+   "motion": "unknown",
+   "emitters": 1,
+   "sd_deg": null
+  },
+  {
+   "motion": "unknown",
+   "emitters": 2,
+   "sd_deg": null
+  },
+  {
+   "motion": "unknown",
+   "emitters": 3,
+   "sd_deg": null
+  },
+  {
+   "motion": "unknown",
+   "emitters": 4,
+   "sd_deg": null
+  },
+  {
+   "motion": "unknown",
+   "emitters": 5,
+   "sd_deg": 1.25
+  },
+  {
+   "motion": "unknown",
+   "emitters": 6,
+   "sd_deg": 1.13
+  },
+  {
+   "motion": "unknown",
+   "emitters": 7,
+   "sd_deg": 1.11
+  }
+ ],
+ "amp": [
+  {
+   "radius_cm": 2,
+   "known_3": 1.15,
+   "unknown_5": 1.55
+  },
+  {
+   "radius_cm": 5,
+   "known_3": 0.48,
+   "unknown_5": 1.29
+  },
+  {
+   "radius_cm": 10,
+   "known_3": 0.28,
+   "unknown_5": 1.26
+  },
+  {
+   "radius_cm": 25,
+   "known_3": 0.2,
+   "unknown_5": 1.25
+  },
+  {
+   "radius_cm": 50,
+   "known_3": 0.19,
+   "unknown_5": 1.26
+  }
+ ],
+ "cdop": [
+  {
+   "spread_deg": 30,
+   "cdop": 1420.64
+  },
+  {
+   "spread_deg": 60,
+   "cdop": 100.23
+  },
+  {
+   "spread_deg": 90,
+   "cdop": 22.37
+  },
+  {
+   "spread_deg": 120,
+   "cdop": 8.09
+  },
+  {
+   "spread_deg": 180,
+   "cdop": 2.27
+  },
+  {
+   "spread_deg": 240,
+   "cdop": 1.12
+  },
+  {
+   "spread_deg": 300,
+   "cdop": 0.79
+  },
+  {
+   "spread_deg": 330,
+   "cdop": 0.84
+  }
+ ]
+}

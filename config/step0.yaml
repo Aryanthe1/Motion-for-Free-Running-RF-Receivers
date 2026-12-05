@@ -1,0 +1,5 @@
+quick: {bursts: 10000, precision_bursts: 4000}
+full:  {bursts: 100000, precision_bursts: 40000}
+seed: 11
+bw_MHz: 20
+snr_db: 20

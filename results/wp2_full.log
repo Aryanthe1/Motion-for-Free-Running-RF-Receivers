@@ -1,0 +1,36 @@
+== wp2 full
+D2 K 3 random             random        int id 0.00000..0.00000 agree 1.00000 smin50 0.0e+00
+D2 K 4 random             random        int id 0.00000..0.00000 agree 1.00000 smin50 1.5e-17
+D2 K 5 random             random        int id 1.00000..1.00000 agree 1.00000 smin50 3.2e-02
+D2 K 6 random             random        int id 1.00000..1.00000 agree 1.00000 smin50 8.4e-02
+D2 K 7 random             random        int id 1.00000..1.00000 agree 1.00000 smin50 1.3e-01
+D2 K 8 random             random        int id 1.00000..1.00000 agree 1.00000 smin50 1.6e-01
+D2 K 9 random             random        int id 1.00000..1.00000 agree 1.00000 smin50 1.9e-01
+D2 K10 random             random        int id 1.00000..1.00000 agree 1.00000 smin50 2.1e-01
+D3 K 6 random             random        int id 0.00000..0.00000 agree 1.00000 smin50 0.0e+00
+D3 K 7 random             random        int id 0.00000..0.00000 agree 1.00000 smin50 1.7e-17
+D3 K 8 random             random        int id 0.00000..0.00000 agree 1.00000 smin50 3.6e-17
+D3 K 9 random             random        int id 1.00000..1.00000 agree 1.00000 smin50 1.2e-02
+D3 K10 random             random        int id 1.00000..1.00000 agree 1.00000 smin50 2.7e-02
+D3 K11 random             random        int id 1.00000..1.00000 agree 1.00000 smin50 4.1e-02
+D3 K12 random             random        int id 1.00000..1.00000 agree 1.00000 smin50 5.4e-02
+D2 K 5 sector             random        int id 0.99734..1.00000 agree 0.99320 smin50 2.3e-05
+D2 K 5 antipodal          random        int id 1.00000..1.00000 agree 1.00000 smin50 1.0e-01
+D2 K 5 nearantipodal      random        int id 1.00000..1.00000 agree 1.00000 smin50 1.0e-01
+D2 K 9 sector             random        int id 1.00000..1.00000 agree 1.00000 smin50 1.8e-04
+D2 K 9 antipodal          random        int id 1.00000..1.00000 agree 1.00000 smin50 2.3e-01
+D2 K 9 nearantipodal      random        int id 1.00000..1.00000 agree 1.00000 smin50 2.3e-01
+D2 K 5 random             radial        int id 0.00000..0.00000 agree 1.00000 smin50 3.4e-18
+D2 K 5 random             line_offset   int id 0.99998..1.00000 agree 1.00000 smin50 2.0e-02
+D2 K 9 random             radial        int id 0.00000..0.00000 agree 1.00000 smin50 1.7e-17
+D2 K 9 random             line_offset   int id 1.00000..1.00000 agree 1.00000 smin50 1.3e-01
+D2 K 5 random             line_offset   chg id 0.00000..0.00000 agree 1.00000 smin50 0.0e+00
+D2 K 5 random             random        chg id 0.99999..1.00000 agree 1.00000 smin50 2.0e-02
+D2 K 4 random             random        chg id 0.00000..0.00000 agree 1.00000 smin50 0.0e+00
+D3 K 9 band1              random        int id 0.00000..0.00000 agree 1.00000 smin50 1.9e-17
+D3 K 9 band2              random        int id 0.00000..0.00000 agree 1.00000 smin50 5.5e-17
+D3 K 9 band3              random        int id 0.99997..1.00000 agree 0.99999 smin50 4.4e-03
+D3 K 9 sector             random        int id 0.99972..1.00000 agree 0.99981 smin50 3.9e-05
+D3 K14 band1              random        int id 0.00000..0.00000 agree 1.00000 smin50 1.0e-16
+D3 K14 band2              random        int id 0.00000..0.00000 agree 1.00000 smin50 1.9e-16
+D3 K14 band3              random        int id 1.00000..1.00000 agree 1.00000 smin50 2.7e-02

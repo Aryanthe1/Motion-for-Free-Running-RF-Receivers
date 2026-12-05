@@ -1,0 +1,85 @@
+{
+ "SIMULATION": true,
+ "mode": "full",
+ "device": "gpu",
+ "config": {
+  "quick": {
+   "bursts": 10000,
+   "precision_bursts": 4000
+  },
+  "full": {
+   "bursts": 100000,
+   "precision_bursts": 40000
+  },
+  "seed": 11,
+  "bw_MHz": 20,
+  "snr_db": 20
+ },
+ "hardware": {
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "vram_total_GB": 7.93304443359375,
+  "vram_free_GB": 6.8779296875,
+  "cupy": "14.2.0",
+  "python": "3.11.9"
+ },
+ "stage_a_wall_s": {
+  "float32": 0.4628846999999041,
+  "float64": 0.5918183999999655
+ },
+ "precision": [
+  {
+   "multipath": "none",
+   "quantity": "phase_sd",
+   "c128": 0.002229469198777721,
+   "c64": 0.002229470680899739,
+   "abs_diff": 1.4821220179969674e-09,
+   "mc_std_error": 7.870886702625583e-06,
+   "diff_over_se": 0.00018830432630958325
+  },
+  {
+   "multipath": "none",
+   "quantity": "delay_sd",
+   "c128": 6.148657485600236e-11,
+   "c64": 6.148658728125918e-11,
+   "abs_diff": 1.2425256816864356e-17,
+   "mc_std_error": 2.151385304619493e-13,
+   "diff_over_se": 5.7754679230097104e-05
+  },
+  {
+   "multipath": "mild",
+   "quantity": "phase_sd",
+   "c128": 0.09884302015834313,
+   "c64": 0.09884301927776852,
+   "abs_diff": 8.8057461322677e-10,
+   "mc_std_error": 0.00026335448491938236,
+   "diff_over_se": 3.343685654323791e-06
+  },
+  {
+   "multipath": "mild",
+   "quantity": "delay_sd",
+   "c128": 1.7750331502586912e-09,
+   "c64": 1.775033136055725e-09,
+   "abs_diff": 1.420296615508916e-17,
+   "mc_std_error": 5.779064502963613e-12,
+   "diff_over_se": 2.457658354186151e-06
+  },
+  {
+   "multipath": "strong",
+   "quantity": "phase_sd",
+   "c128": 0.4749753899702934,
+   "c64": 0.4749753946821307,
+   "abs_diff": 4.71183725370139e-09,
+   "mc_std_error": 0.004504349019852012,
+   "diff_over_se": 1.0460639779321974e-06
+  },
+  {
+   "multipath": "strong",
+   "quantity": "delay_sd",
+   "c128": 9.490793782120633e-09,
+   "c64": 9.490793653456662e-09,
+   "abs_diff": 1.2866397050696075e-16,
+   "mc_std_error": 6.404193970148574e-11,
+   "diff_over_se": 2.009057987729497e-06
+  }
+ ]
+}

@@ -1,0 +1,3 @@
+quick: {geometries: 2000, uniq_geometries: 20, starts: 200}
+full:  {geometries: 100000, uniq_geometries: 500, starts: 200}
+seed: 0

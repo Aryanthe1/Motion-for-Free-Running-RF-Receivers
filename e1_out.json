@@ -1,0 +1,98 @@
+[
+ {
+  "multipath": "none",
+  "B_MHz": 2.0,
+  "dd_phase_sd_deg": 0.791712110436061,
+  "dd_delay_sd_ps": 3800.182804561774,
+  "fix_915": 0.1185,
+  "fix_433": 0.239375
+ },
+ {
+  "multipath": "none",
+  "B_MHz": 5.0,
+  "dd_phase_sd_deg": 0.5162356155901654,
+  "dd_delay_sd_ps": 1019.3382900656632,
+  "fix_915": 0.40575,
+  "fix_433": 0.74325
+ },
+ {
+  "multipath": "none",
+  "B_MHz": 10.0,
+  "dd_phase_sd_deg": 0.3588996517473455,
+  "dd_delay_sd_ps": 349.5564507489306,
+  "fix_915": 0.87975,
+  "fix_433": 0.99925
+ },
+ {
+  "multipath": "none",
+  "B_MHz": 20.0,
+  "dd_phase_sd_deg": 0.25387507449989133,
+  "dd_delay_sd_ps": 123.51814618490054,
+  "fix_915": 1.0,
+  "fix_433": 1.0
+ },
+ {
+  "multipath": "mild",
+  "B_MHz": 2.0,
+  "dd_phase_sd_deg": 14.005080231814809,
+  "dd_delay_sd_ps": 5931.4791560895665,
+  "fix_915": 0.078125,
+  "fix_433": 0.159625
+ },
+ {
+  "multipath": "mild",
+  "B_MHz": 5.0,
+  "dd_phase_sd_deg": 13.615142773279203,
+  "dd_delay_sd_ps": 4560.768441116372,
+  "fix_915": 0.100875,
+  "fix_433": 0.205375
+ },
+ {
+  "multipath": "mild",
+  "B_MHz": 10.0,
+  "dd_phase_sd_deg": 13.02459740490064,
+  "dd_delay_sd_ps": 4214.521714714517,
+  "fix_915": 0.105625,
+  "fix_433": 0.21925
+ },
+ {
+  "multipath": "mild",
+  "B_MHz": 20.0,
+  "dd_phase_sd_deg": 11.39678126519104,
+  "dd_delay_sd_ps": 3555.8628325608515,
+  "fix_915": 0.12025,
+  "fix_433": 0.2505
+ },
+ {
+  "multipath": "strong",
+  "B_MHz": 2.0,
+  "dd_phase_sd_deg": 60.63345587103554,
+  "dd_delay_sd_ps": 47077.43812089287,
+  "fix_915": 0.0185,
+  "fix_433": 0.041
+ },
+ {
+  "multipath": "strong",
+  "B_MHz": 5.0,
+  "dd_phase_sd_deg": 58.78852010010163,
+  "dd_delay_sd_ps": 35586.135473796756,
+  "fix_915": 0.01925,
+  "fix_433": 0.04
+ },
+ {
+  "multipath": "strong",
+  "B_MHz": 10.0,
+  "dd_phase_sd_deg": 56.91289755538626,
+  "dd_delay_sd_ps": 26939.152569515943,
+  "fix_915": 0.019875,
+  "fix_433": 0.04525
+ },
+ {
+  "multipath": "strong",
+  "B_MHz": 20.0,
+  "dd_phase_sd_deg": 53.107814221393376,
+  "dd_delay_sd_ps": 19628.5746304443,
+  "fix_915": 0.025,
+  "fix_433": 0.055125
+ }
+]

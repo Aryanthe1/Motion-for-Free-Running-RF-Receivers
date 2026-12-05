@@ -1,0 +1,3 @@
+quick: {crb_bursts: 5000, e1_trials: 400, sweep_trials: 300}
+full:  {crb_bursts: 100000, e1_trials: 20000, sweep_trials: 20000}
+seed: 1

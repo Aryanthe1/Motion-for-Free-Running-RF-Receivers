@@ -1,0 +1,66 @@
+== wp2 full
+D2 K 3 random             random        int id 0.00000..0.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D2 K 4 random             random        int id 0.00000..0.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D2 K 5 random             random        int id 1.00000..1.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D2 K 6 random             random        int id 1.00000..1.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D2 K 7 random             random        int id 1.00000..1.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D2 K 8 random             random        int id 1.00000..1.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D2 K 9 random             random        int id 1.00000..1.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D2 K10 random             random        int id 1.00000..1.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D3 K 6 random             random        int id 0.00000..0.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D3 K 7 random             random        int id 0.00000..0.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D3 K 8 random             random        int id 0.00000..0.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D3 K 9 random             random        int id 1.00000..1.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D3 K10 random             random        int id 1.00000..1.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D3 K11 random             random        int id 1.00000..1.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D3 K12 random             random        int id 1.00000..1.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D2 K 5 sector             random        int id 0.99734..1.00000 agree 0.99320 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D2 K 5 antipodal          random        int id 1.00000..1.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D2 K 5 nearantipodal      random        int id 1.00000..1.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D2 K 9 sector             random        int id 1.00000..1.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D2 K 9 antipodal          random        int id 1.00000..1.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D2 K 9 nearantipodal      random        int id 1.00000..1.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D2 K 5 random             radial        int id 0.00000..0.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D2 K 5 random             line_offset   int id 0.99998..1.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D2 K 9 random             radial        int id 0.00000..0.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D2 K 9 random             line_offset   int id 1.00000..1.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D2 K 5 random             line_offset   chg id 0.00000..0.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D2 K 5 random             random        chg id 0.99999..1.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D2 K 4 random             random        chg id 0.00000..0.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D3 K 9 band1              random        int id 0.00000..0.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D3 K 9 band2              random        int id 0.00000..0.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D3 K 9 band3              random        int id 0.99997..1.00000 agree 0.99999 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D3 K 9 sector             random        int id 0.99972..1.00000 agree 0.99981 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D3 K14 band1              random        int id 0.00000..0.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D3 K14 band2              random        int id 0.00000..0.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D3 K14 band3              random        int id 1.00000..1.00000 agree 1.00000 gpu (from log; 1e-9/1e-10 and p1/p99 not retained)
+D3 K14 sector             random        int id 1.00000..1.00000 agree 1.00000 cpu
+D3 K10 antipodal          random        int id 0.00000..0.00000 agree 1.00000 cpu
+D3 K10 nearantipodal      random        int id 1.00000..1.00000 agree 1.00000 cpu
+D3 K12 antipodal          random        int id 1.00000..1.00000 agree 1.00000 cpu
+D3 K12 nearantipodal      random        int id 1.00000..1.00000 agree 1.00000 cpu
+D3 K 9 aligned3x3         random        int id 0.99999..1.00000 agree 1.00000 cpu
+D3 K 9 band711            random        int id 1.00000..1.00000 agree 1.00000 cpu
+D3 K14 two_tilted_circles random        int id 0.00000..0.00000 agree 1.00000 cpu
+D3 K 9 random             radial        int id 0.00000..0.00000 agree 1.00000 cpu
+D3 K 9 random             planar0       int id 0.00000..0.00000 agree 1.00000 cpu
+D3 K 9 random             planar_offset int id 0.99999..1.00000 agree 1.00000 cpu
+D3 K12 random             radial        int id 0.00000..0.00000 agree 1.00000 cpu
+D3 K12 random             planar0       int id 0.00000..0.00000 agree 1.00000 cpu
+D3 K12 random             planar_offset int id 1.00000..1.00000 agree 1.00000 cpu
+D3 K 9 random             planar_offset chg id 0.00000..0.00000 agree 1.00000 cpu
+D3 K 9 random             random        chg id 0.99999..1.00000 agree 1.00000 cpu
+D3 K 8 random             random        chg id 0.00000..0.00000 agree 1.00000 cpu
+{'D': 2, 'K': 4, 'rank2_data': False, 'geometries': 500, 'starts': 200, 'iters': 150, 'seed': 0, 'geometries_with_solution': 500, 'median_converged_starts': 158.0, 'distinct_median': 156.5, 'distinct_max': 200, 'frac_unique_and_true': 0.0}
+{'D': 2, 'K': 5, 'rank2_data': False, 'geometries': 500, 'starts': 200, 'iters': 150, 'seed': 0, 'geometries_with_solution': 499, 'median_converged_starts': 149.5, 'distinct_median': 1.0, 'distinct_max': 1, 'frac_unique_and_true': 1.0}
+{'D': 2, 'K': 6, 'rank2_data': False, 'geometries': 500, 'starts': 200, 'iters': 150, 'seed': 0, 'geometries_with_solution': 500, 'median_converged_starts': 150.0, 'distinct_median': 1.0, 'distinct_max': 1, 'frac_unique_and_true': 1.0}
+{'D': 2, 'K': 9, 'rank2_data': False, 'geometries': 500, 'starts': 200, 'iters': 150, 'seed': 0, 'geometries_with_solution': 500, 'median_converged_starts': 148.0, 'distinct_median': 1.0, 'distinct_max': 1, 'frac_unique_and_true': 1.0}
+{'D': 3, 'K': 4, 'rank2_data': False, 'geometries': 500, 'starts': 200, 'iters': 150, 'seed': 0, 'geometries_with_solution': 500, 'median_converged_starts': 198.0, 'distinct_median': 198.0, 'distinct_max': 200, 'frac_unique_and_true': 0.0}
+{'D': 3, 'K': 5, 'rank2_data': False, 'geometries': 500, 'starts': 200, 'iters': 150, 'seed': 0, 'geometries_with_solution': 500, 'median_converged_starts': 196.0, 'distinct_median': 196.0, 'distinct_max': 200, 'frac_unique_and_true': 0.0}
+{'D': 3, 'K': 6, 'rank2_data': False, 'geometries': 500, 'starts': 200, 'iters': 150, 'seed': 0, 'geometries_with_solution': 500, 'median_converged_starts': 195.0, 'distinct_median': 195.0, 'distinct_max': 200, 'frac_unique_and_true': 0.0}
+{'D': 3, 'K': 8, 'rank2_data': False, 'geometries': 500, 'starts': 200, 'iters': 150, 'seed': 0, 'geometries_with_solution': 500, 'median_converged_starts': 194.0, 'distinct_median': 191.0, 'distinct_max': 200, 'frac_unique_and_true': 0.0}
+{'D': 3, 'K': 9, 'rank2_data': False, 'geometries': 500, 'starts': 200, 'iters': 150, 'seed': 0, 'geometries_with_solution': 500, 'median_converged_starts': 189.0, 'distinct_median': 1.0, 'distinct_max': 1, 'frac_unique_and_true': 1.0}
+{'D': 3, 'K': 10, 'rank2_data': False, 'geometries': 500, 'starts': 200, 'iters': 150, 'seed': 0, 'geometries_with_solution': 500, 'median_converged_starts': 192.0, 'distinct_median': 1.0, 'distinct_max': 1, 'frac_unique_and_true': 1.0}
+{'D': 2, 'K': 5, 'rank2_data': True, 'geometries': 500, 'starts': 200, 'iters': 150, 'seed': 0, 'geometries_with_solution': 499, 'median_converged_starts': 147.0, 'distinct_median': 1.0, 'distinct_max': 1, 'frac_unique_and_true': 1.0}
+{'D': 3, 'K': 9, 'rank2_data': True, 'geometries': 500, 'starts': 200, 'iters': 150, 'seed': 0, 'geometries_with_solution': 500, 'median_converged_starts': 186.5, 'distinct_median': 1.0, 'distinct_max': 1, 'frac_unique_and_true': 1.0}
+wall s this session: rank 5 uniq 239
