@@ -1,0 +1,565 @@
+{
+ "SIMULATION": true,
+ "nearfield_identifiability": [
+  {
+   "D": 2,
+   "K": 2,
+   "both_receivers_move": false,
+   "phase_changes_only": false,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 2,
+   "K": 3,
+   "both_receivers_move": false,
+   "phase_changes_only": false,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 2,
+   "K": 4,
+   "both_receivers_move": false,
+   "phase_changes_only": false,
+   "frac_identifiable": {
+    "1e-08": 1.0,
+    "1e-09": 1.0,
+    "1e-10": 1.0,
+    "1e-11": 1.0
+   },
+   "gauge": 1,
+   "smin_rel_median": 2.8641891787958687e-05,
+   "range_sd_m_median_at_0.18deg_200epochs": 1.0560210777424153
+  },
+  {
+   "D": 2,
+   "K": 2,
+   "both_receivers_move": false,
+   "phase_changes_only": true,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 2,
+   "K": 3,
+   "both_receivers_move": false,
+   "phase_changes_only": true,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 2,
+   "K": 4,
+   "both_receivers_move": false,
+   "phase_changes_only": true,
+   "frac_identifiable": {
+    "1e-08": 1.0,
+    "1e-09": 1.0,
+    "1e-10": 1.0,
+    "1e-11": 1.0
+   },
+   "gauge": 4,
+   "smin_rel_median": 1.9131830040473735e-05
+  },
+  {
+   "D": 2,
+   "K": 2,
+   "both_receivers_move": true,
+   "phase_changes_only": false,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 2,
+   "K": 3,
+   "both_receivers_move": true,
+   "phase_changes_only": false,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 2,
+   "K": 4,
+   "both_receivers_move": true,
+   "phase_changes_only": false,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 2,
+   "K": 5,
+   "both_receivers_move": true,
+   "phase_changes_only": false,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 2,
+   "K": 6,
+   "both_receivers_move": true,
+   "phase_changes_only": false,
+   "frac_identifiable": {
+    "1e-08": 1.0,
+    "1e-09": 1.0,
+    "1e-10": 1.0,
+    "1e-11": 1.0
+   },
+   "gauge": 3,
+   "smin_rel_median": 0.0002459585031500159
+  },
+  {
+   "D": 2,
+   "K": 2,
+   "both_receivers_move": true,
+   "phase_changes_only": true,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 2,
+   "K": 3,
+   "both_receivers_move": true,
+   "phase_changes_only": true,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 2,
+   "K": 4,
+   "both_receivers_move": true,
+   "phase_changes_only": true,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 2,
+   "K": 5,
+   "both_receivers_move": true,
+   "phase_changes_only": true,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 2,
+   "K": 6,
+   "both_receivers_move": true,
+   "phase_changes_only": true,
+   "frac_identifiable": {
+    "1e-08": 1.0,
+    "1e-09": 1.0,
+    "1e-10": 1.0,
+    "1e-11": 1.0
+   },
+   "gauge": 4,
+   "smin_rel_median": 0.00011780974992352208
+  },
+  {
+   "D": 3,
+   "K": 2,
+   "both_receivers_move": false,
+   "phase_changes_only": false,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 3,
+   "K": 3,
+   "both_receivers_move": false,
+   "phase_changes_only": false,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 3,
+   "K": 4,
+   "both_receivers_move": false,
+   "phase_changes_only": false,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 3,
+   "K": 5,
+   "both_receivers_move": false,
+   "phase_changes_only": false,
+   "frac_identifiable": {
+    "1e-08": 1.0,
+    "1e-09": 1.0,
+    "1e-10": 1.0,
+    "1e-11": 1.0
+   },
+   "gauge": 3,
+   "smin_rel_median": 5.657845149788097e-05,
+   "range_sd_m_median_at_0.18deg_200epochs": 0.41281822278362823
+  },
+  {
+   "D": 3,
+   "K": 2,
+   "both_receivers_move": false,
+   "phase_changes_only": true,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 3,
+   "K": 3,
+   "both_receivers_move": false,
+   "phase_changes_only": true,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 3,
+   "K": 4,
+   "both_receivers_move": false,
+   "phase_changes_only": true,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 3,
+   "K": 5,
+   "both_receivers_move": false,
+   "phase_changes_only": true,
+   "frac_identifiable": {
+    "1e-08": 1.0,
+    "1e-09": 1.0,
+    "1e-10": 1.0,
+    "1e-11": 1.0
+   },
+   "gauge": 7,
+   "smin_rel_median": 4.5115160898161254e-05
+  },
+  {
+   "D": 3,
+   "K": 2,
+   "both_receivers_move": true,
+   "phase_changes_only": false,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 3,
+   "K": 3,
+   "both_receivers_move": true,
+   "phase_changes_only": false,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 3,
+   "K": 4,
+   "both_receivers_move": true,
+   "phase_changes_only": false,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 3,
+   "K": 5,
+   "both_receivers_move": true,
+   "phase_changes_only": false,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 3,
+   "K": 6,
+   "both_receivers_move": true,
+   "phase_changes_only": false,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 3,
+   "K": 7,
+   "both_receivers_move": true,
+   "phase_changes_only": false,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 3,
+   "K": 8,
+   "both_receivers_move": true,
+   "phase_changes_only": false,
+   "frac_identifiable": {
+    "1e-08": 1.0,
+    "1e-09": 1.0,
+    "1e-10": 1.0,
+    "1e-11": 1.0
+   },
+   "gauge": 6,
+   "smin_rel_median": 0.0002616678753157088
+  },
+  {
+   "D": 3,
+   "K": 2,
+   "both_receivers_move": true,
+   "phase_changes_only": true,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 3,
+   "K": 3,
+   "both_receivers_move": true,
+   "phase_changes_only": true,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 3,
+   "K": 4,
+   "both_receivers_move": true,
+   "phase_changes_only": true,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 3,
+   "K": 5,
+   "both_receivers_move": true,
+   "phase_changes_only": true,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 3,
+   "K": 6,
+   "both_receivers_move": true,
+   "phase_changes_only": true,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 3,
+   "K": 7,
+   "both_receivers_move": true,
+   "phase_changes_only": true,
+   "frac_identifiable": {
+    "1e-08": 0.0,
+    "1e-09": 0.0,
+    "1e-10": 0.0,
+    "1e-11": 0.0
+   },
+   "note": "no redundancy per epoch"
+  },
+  {
+   "D": 3,
+   "K": 8,
+   "both_receivers_move": true,
+   "phase_changes_only": true,
+   "frac_identifiable": {
+    "1e-08": 1.0,
+    "1e-09": 1.0,
+    "1e-10": 1.0,
+    "1e-11": 1.0
+   },
+   "gauge": 7,
+   "smin_rel_median": 0.00010851678501744905
+  }
+ ],
+ "apertures_m": {
+  "rotary": 1.0,
+  "linear": 1.118033988749895,
+  "radial": 1.25,
+  "random": 1.1129485651083775
+ },
+ "fraunhofer": {
+  "433MHz": {
+   "wavelength_m": 0.6928406466512702,
+   "fraunhofer_distance_m": {
+    "rotary": 2.8866666666666667,
+    "linear": 3.608333333333334,
+    "radial": 4.510416666666667,
+    "random": 3.575582681425019
+   },
+   "largest_far_field_aperture_at_15m": 2.2795404909508687,
+   "curvature_phase_deg_end_referenced": {
+    "D=0.15m_R=3m": 1.9485,
+    "D=0.15m_R=8m": 0.7306875,
+    "D=0.15m_R=15m": 0.3897,
+    "D=0.3m_R=3m": 7.794,
+    "D=0.3m_R=8m": 2.92275,
+    "D=0.3m_R=15m": 1.5588,
+    "D=0.5m_R=3m": 21.650000000000002,
+    "D=0.5m_R=8m": 8.11875,
+    "D=0.5m_R=15m": 4.33,
+    "D=1.0m_R=3m": 86.60000000000001,
+    "D=1.0m_R=8m": 32.475,
+    "D=1.0m_R=15m": 17.32
+   }
+  },
+  "915MHz": {
+   "wavelength_m": 0.32786885245901637,
+   "fraunhofer_distance_m": {
+    "rotary": 6.1000000000000005,
+    "linear": 7.625000000000002,
+    "radial": 9.53125,
+    "random": 7.555792502318458
+   },
+   "largest_far_field_aperture_at_15m": 1.56812512046795,
+   "curvature_phase_deg_end_referenced": {
+    "D=0.15m_R=3m": 4.117500000000001,
+    "D=0.15m_R=8m": 1.5440625000000001,
+    "D=0.15m_R=15m": 0.8235000000000001,
+    "D=0.3m_R=3m": 16.470000000000002,
+    "D=0.3m_R=8m": 6.1762500000000005,
+    "D=0.3m_R=15m": 3.2940000000000005,
+    "D=0.5m_R=3m": 45.75000000000001,
+    "D=0.5m_R=8m": 17.15625,
+    "D=0.5m_R=15m": 9.15,
+    "D=1.0m_R=3m": 183.00000000000003,
+    "D=1.0m_R=8m": 68.625,
+    "D=1.0m_R=15m": 36.6
+   }
+  }
+ }
+}

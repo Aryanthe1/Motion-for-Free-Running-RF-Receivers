@@ -55,3 +55,40 @@ Measured by `tools/benchmark_rank.py` (`results/step0/rank_benchmark.json`): cas
 | Same, float64 | 0.031 s | 0.804 s |
 
 The whole case is 26 times faster on CPU. On the GPU, float64 SVD is 16 times slower than float32. The GPU is also no faster than the CPU in float32 at this size, so both reasons apply. This measurement does not separate card hardware from the CuPy batched-SVD implementation.
+
+## Oscillator phase-noise model
+
+**Source:** ADALM-PLUTO phase noise page, <https://wiki.analog.com/university/tools/pluto/users/phase_noise> (page approved 10 Jun 2019). The values are the spot-noise tables printed on two Rohde & Schwarz FSWP captures on that page. They were transcribed from the images, not read off the traces.
+
+**Measured carrier: 502.0007 MHz, not 915 MHz.** No 915 MHz curve was found on the page. The model is scaled by (fc / measured carrier)^2, which assumes ideal frequency multiplication. It is one unit, on a bench, warmed up.
+
+| offset (Hz) | close-in capture (dBc/Hz) | wide capture (dBc/Hz) | fit minus data (dB) |
+|---|---|---|---|
+| 0.1 | -17.32 |  | +4.0 |
+| 1 | -41.5 |  | -1.8 |
+| 10 | -70.39 |  | -2.8 |
+| 100 | -97.14 | -97.56 | +1.0, +1.4 |
+| 1000 | -109.44 | -110.01 | +2.4, +2.9 |
+| 10000 | -118.22 | -118.22 | +1.2, +1.2 |
+| 100000 | -121.98 | -121.89 | -4.7, -4.8 |
+| 1e+06 |  | -131.9 | -2.1 |
+| 1e+07 |  | -138.61 | +2.1 |
+
+The 50 MHz and 100 MHz points were left out: they lie beyond half the 40 MS/s sample rate.
+
+**Fit:** S_phi(f) = sum of c_i f^-i (S_phi = 2 x 10^(L/10)), non-negative coefficients, least squares in dB (`cpsfm/phase_noise.py`, `tools/fit_phase_noise.py`).
+
+| component | coefficient at the measured carrier |
+|---|---|
+| white PM | 4.09e-14 |
+| flicker PM | 3.9e-08 |
+| white FM | 3.87e-14 |
+| flicker FM | 9.3e-05 |
+| random-walk FM | 4.88e-25 |
+
+Residual: 2.8 dB RMS, 4.8 dB worst. **The data do not support white FM or random-walk FM at any significant level.** They need flicker FM plus phase-noise terms. A sum of power laws cannot follow the synthesiser's plateau near 100 kHz.
+
+Fitted L(f) at 915 MHz (dBc/Hz): 10 Hz: -67.9, 100 Hz: -91.0, 1000 Hz: -101.9, 10000 Hz: -111.8, 100000 Hz: -121.4.
+Implied Allan deviation at 915 MHz: 0.001s: 2.3e-10, 0.01s: 3.6e-11, 0.1s: 2.3e-11, 1s: 2.3e-11. The earlier "nominal" 1e-9 at 1 s was far noisier than this unit.
+
+**How it is simulated:** burst-averaged phase is drawn with the exact covariance of this spectrum (including aliasing onto the slot grid), per device, over the whole record. Fluctuation inside a burst is synthesised separately per sample. The bounds use the same covariance.

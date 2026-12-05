@@ -19,43 +19,127 @@ All regression tests pass on CPU and GPU. Original values reproduced: fim5 K = 3
 ## Before WP3: a flaw in the design (results/wp3/precheck.json, seed 21)
 
 - The frequency-offset estimate from one burst has a standard deviation of 32.7 Hz (20 dB, 20 MHz). Correcting switched-transmitter slot drift with it alone (design section 3.1) leaves about 34 deg at 1 ms slots and 3.4 deg at 0.1 ms (K = 5, last slot, independent errors assumed). Too large at 1 ms.
-- Proposed fix, **not yet simulated**: repeat the reference emitter at the end of each epoch and take the drift rate from its phase change, using the burst estimate only to pick the cycle.
+- Proposed fix (implemented in stage 1): repeat the reference emitter at the end of each epoch and take the drift rate from its phase change, using the burst estimate only to pick the cycle.
 - Design section 3.3 also needs changing: single differences carry the receivers' frequency offset and cannot be unwrapped across epochs. Unwrap double differences after slot correction.
 
-## WP3 stage 1 (reduced Monte Carlo, 400 runs per case; gate G1 not yet run)
+## WP3 stage 1, second pass (reduced Monte Carlo, 400 runs per case; gate G1 not yet run)
 
-Table: `results/wp3/stage1.md`. Config `config/wp3.yaml`.
+Table: `results/wp3/stage1.md`. Config `config/wp3.yaml`. All errors are RMS **degrees of predicted carrier phase**, not direction angle.
+
+### Gate G1 definition
+G1 is error ≤ 2 × the **oscillator-inclusive** bound, K ≥ 5, no multipath: the bound for the problem actually solved. The receiver-only bound describes perfect oscillators and is reported beside it as context. **The user chose this after seeing the first stage-1 results**, as I had suggested.
+
+### Is the bound independent of the solver? (`results/wp3/bound_check.json`)
+- `cpsfm/solver.py` imports nothing from the package. `cpsfm/score.py` (bound) does not import the solver. The estimator error comes from Monte Carlo on synthesised IQ; the bound is an analytic Fisher matrix. No Fisher matrix or code path is shared with the solver.
+- **Partial dependence that did exist:** `score.crb` is derived for double differences, the same data reduction the solver uses.
+- New check, `cpsfm/bound_raw.py`: Fisher matrix on the raw per-burst single differences, no double differences, its own forward model. With oscillator terms free per epoch it reproduces `score.crb` (K = 5 to 9). With the oscillator's continuity kept, it is lower by at most 5% at K = 5 (0.128 against 0.134°) and under 1% at K = 6 and 9. So an error/bound of 1.00 is not circular, and the data reduction loses little for K ≥ 5.
+- **Shared by generator and both bounds:** the noise spectrum and its covariance function (`cpsfm/phase_noise.py`). A test compares that covariance with a direct integral of the spectrum.
+- **K = 3 and 4:** the raw bound is finite (17.3° and 16.2° at nominal noise). C2b is a statement for arbitrary per-epoch receiver phase. With a known, continuous oscillator model, K < 5 is weakly informative rather than strictly unidentifiable. No such solver exists here.
+
+### The two bound fixes
+Diff and justification: `docs/bound_fixes.md`.
+
+### Oscillator model replaced
+The 50/50 white/random-walk FM model at ADEV 1e-9 was far too noisy. It is replaced by a power-law fit to the published ADALM-PLUTO L(f) (`docs/precision.md`).
+- **The published data are at 502 MHz, not 915 MHz.** Scaling to 915 MHz (+5.2 dB) is an assumption.
+- Fit residual 2.8 dB RMS, 4.8 dB worst. The data need flicker FM and phase-noise terms, not the white/random-walk FM asked for.
+- Headline error fell from 1.38–2.00° to 0.09–0.13° (K = 5 to 9, 60° target).
+- **"Oscillator wander dominates" does not survive.** Nominal and receiver-noise-only errors agree to the digits shown, and the two bounds differ by about 3–4%. It was an artifact of the old model.
+- It does hold in a stress case with L(1 kHz) = −80 dBc/Hz at 915 MHz: 0.30–0.43°, about 3 times the receiver-only bound.
+- **C3 (burst phase noise × CDOP) therefore holds at the fitted noise level** and fails in the stress case.
 
 ### C2b at pipeline level: not contradicted
-- Headline (far field, rotary arm, switched transmitter, ADEV 1e-9, no multipath): K = 4 is flagged ambiguous in 100% of runs with 104 deg error. K = 5 to 9 reach 100% integer success with no ambiguity; error 1.38 to 2.00 deg at the 60 deg target.
+K = 4 is flagged ambiguous in 100% of runs. K = 5 to 9 reach 100% integer success with no ambiguity in the headline case.
 
-### Gate G1 preview: the answer depends on which bound is meant
-- Largest error/bound over all targets, K = 5 to 9, nominal oscillator: **16 to 20 times the receiver-noise-only bound (fails "within 2x")**, but 1.00 to 1.20 times the bound that includes the stated oscillator noise.
-- ADEV 1e-10: 1.91 to 2.23 and 1.01 to 1.10 times.
-- Receiver noise only: 1.05 to 1.07 times.
-- So oscillator wander between switched-transmitter slots, not receiver noise, sets the error at 1e-9. **The G1 wording needs your decision before stage 2.**
-- **C3 as worded does not hold at 1e-9:** burst phase noise x CDOP under-predicts the error. It holds only when "phase noise" is the full noise covariance, oscillator included.
+### Gate G1 preview (not the gate)
+Largest error/bound over all targets, K = 5 to 9: nominal 1.09, stress 1.03, receiver noise only 1.08.
 
-### Worst-case transfer (no multipath, nominal oscillator)
-- Worst found: **23.8 deg** (references in 120 deg, K = 9, target -150 deg from emitter 1, CDOP 7.9).
-- With references spread around the receivers, the worst target gives 2.48 to 3.98 deg.
+### Worst-case transfer (no multipath, nominal oscillator, switched transmitter, rotary arm)
+- Reference emitters spread around the receivers: 0.23° (K = 5).
+- Worst found: **1.92°** (references within 120°, K = 5, target −150°, CDOP 10.3). It equals its bound (ratio 1.02): poor geometry, not an estimator failure.
 
-### Multipath (four first-order walls)
-- Timing prior (search box +-0.3 m, my choice): integer success at -20 dB is at most 0.2% and at -10 dB 0.0% (K = 5 to 9). At -35 dB it is 100% (K = 5, 7, 9).
-- The timing estimate ends up 0.43 to 0.48 m from the solution at -20 dB, outside that box. A wider timing box was not tried, so part of this failure may be the box size.
-- Tape prior (start separation, +-5 cm band, 1 cm tape error): 100% integer success at -20 dB (K = 5, 7, 9) and -10 dB (K = 5, 9). Error stays large: 4.00 to 9.72 deg at -20 dB, 10.67 to 26.61 deg at -10 dB.
+### Multipath and the timing prior
+| case | timing error, median (m) | K = 5 | K = 7 | K = 9 |
+|---|---|---|---|---|
+| −20 dB, box ±0.3 m | 0.41–0.51 | 0% | 0% | 0% |
+| −20 dB, box ±1 m | | 48% | 100% | 100% |
+| −20 dB, box ±2 m | | 33% | 100% | 100% |
+| −10 dB, box ±0.3 m | 1.05–1.12 | 0% | 0% | 0% |
+| −10 dB, box ±1 m | | 0% | 48% | 64% |
+| −10 dB, box ±2 m | | 0% | 23% | 94% |
+
+(Integer success.)
+- The timing estimate itself is biased: the truth is never inside ±0.3 m at −20 or −10 dB.
+- **−20 dB:** the box size explains the failure at K = 7 and 9. At K = 5 it does not: the truth is inside the box and the search still picks wrong integers.
+- **−10 dB:** a larger box does not fix it. With the truth inside ±2 m, no K reaches 99%. The timing prior fails because of the estimate and the search, not only the box.
+- Tape prior: 100% integer success (−20 dB: K = 5, 7, 9; −10 dB: K = 5, 9).
+- Even with correct integers the multipath error is large (3.7–9.5° at −20 dB, 10.5–26.5° at −10 dB), and 0.7–1.7° at −35 dB, against a bound near 0.1°.
+
+### STATED LIMITATION: far field
+The solver, the bound and the C2b proof assume plane waves. At lab range this fails, and **it blocks the lab validation path**.
+
+**Near-field identifiability** (`results/wp3/farfield.json`; numerical Fisher rank, random geometries 3–15 m, emitter positions unknown; not a proof):
+
+| | 2D, min emitters | 3D, min emitters |
+|---|---|---|
+| far field (WP2) | 5 | 9 |
+| near field, only receiver 2 moves | 4 | 5 |
+| near field, both receivers move | 6 | 8 |
+
+- Counts are the same with integers resolved or from phase changes only.
+- It is identifiable, but it is a **separate problem**, not a small extension: 2 or 3 unknowns per emitter, no unit-norm conic argument, no proof, and weak conditioning (median emitter range std about 1.1 m in 2D and 0.4 m in 3D for 0.18° phase noise over 200 epochs).
+- No near-field solver was built.
+
+**Fraunhofer distance 2D²/λ** (D = largest receiver separation over the record):
+
+| motion | D (m) | 433 MHz | 915 MHz |
+|---|---|---|---|
+| rotary | 1.00 | 2.9 m | 6.1 m |
+| linear | 1.12 | 3.6 m | 7.6 m |
+| random (median) | 1.11 | 3.6 m | 7.6 m |
+| radial | 1.25 | 4.5 m | 9.5 m |
+
+Largest D with 2D²/λ ≤ 15 m: 2.28 m (433 MHz), 1.57 m (915 MHz). **Fraunhofer is not a sufficient test here.** All the apertures above pass it at 15 m and the solver still fails: directions are referred to receiver 1 at one end of the aperture, where the curvature error at the Fraunhofer distance is 90° of phase.
+
+**Lab configurations** (`results/wp3/lab.json`, 433 MHz unless stated, emitters at 15 m, no multipath). Criterion fixed before running: succeeds and 60° error ≤ 2 × bound at K = 5 and 9.
+
+| receiver separation | motion path | error/bound K=5, K=9 | worst target, K=5, K=9 |
+|---|---|---|---|
+| 1.0 m | 2.3 λ | 28, 59 | 120, 132 |
+| 0.5 m | 1.1 λ | 7.4, 15 | 30, 33 |
+| 0.3 m | 0.68 λ | 2.8, 5.5 | 11, 12 |
+| 0.15 m | 0.34 λ | **1.2, 1.7** | 2.8, 3.1 |
+| 0.3 m at 915 MHz | 1.4 λ | 5.6, 11 | 22, 24 |
+
+**Verdict: no lab configuration I would build the hardware plan on.** The 0.15 m case passes the criterion as written (kept as scenario `at15_433_ap0.15`), but:
+- its worst target is 2.8–3.1 × the bound;
+- the path is 0.34 λ and the displacement 0.11 λ, against the earlier condition of several wavelengths of motion;
+- a 0.15 m separation at 433 MHz is λ/4.6, and antenna coupling is not modelled;
+- it needs every emitter at 15 m with no multipath. Indoor multipath alone gives degrees of error (above).
+
+The predicted-phase error does not grow as the aperture shrinks, because the phase being predicted shrinks with it (20° RMS swing at 0.15 m). A pass at small aperture is therefore a weak demonstration.
+
+**Going outdoors is not enough by itself** (`results/wp3/outdoor.json`, no multipath, 20 dB SNR assumed at every range). Smallest **tested** range (50, 150, 500, 1500 m):
+
+| receiver separation, carrier | motion path | criterion met (60° target) | all targets ≤ 2 × bound |
+|---|---|---|---|
+| 1.0 m, 915 MHz | 4.8 λ | 1500 m | not within 1500 m |
+| 1.0 m, 433 MHz | 2.3 λ | 1500 m (K = 5 also at 500 m) | 1500 m |
+| 0.3 m, 915 MHz | 1.4 λ | 150 m | 500 m |
+| 0.3 m, 433 MHz | 0.68 λ | 50 m | 150 m |
+
+With several wavelengths of motion, the far-field solver needs ranges of the order of a kilometre. A practical hardware test needs either a near-field solver (a separate problem, above) or a small aperture with sub-wavelength to roughly one-wavelength motion at 150 m or more.
 
 ### Other results
-- **Lab range 3 to 15 m with the far-field solver fails:** K = 5 integer success 42%; K = 9 error 26 deg. No near-field solver was built.
-- **Linear stage and radial motion fail** at K = 5 and 9 (all runs ambiguous), as WP2 predicts for integer-free solving.
-- Smooth random walk: K = 5 meets the criteria; K = 9 does not (integer success 98.2%).
-- FDMA: 1.47 to 1.73 deg. With carrier spacing set to zero (diagnostic) it falls to 0.47 to 0.64 deg, on the bound, so the excess is the delay-based carrier-offset correction.
-- 50-epoch independent windows are worse than the full record (K = 5: 6.8 against 2.0 deg).
-- 3D, K = 9: smoke test only (one layout).
-- Cycle slips: 0 true slips and 0 flags over all 61 cases. The detector is tested only on an injected slip, and cannot see steps close to 2 pi.
+- **FDMA is above 2 × its bound** (1.29° and 1.69° against 0.41° and 0.30°, K = 5 and 9). With zero carrier spacing, K = 5 gives 0.407° against 0.405° (`results/wp3/diag.json`): the excess is the delay-based clock-offset correction, whose noise the bound omits.
+- **Linear stage and radial motion fail** (all runs ambiguous), as WP2 predicts.
+- **Random walk:** K = 5 meets the criteria (0.37°). K = 9 does not: integer success 98.2%. Its 6.1° RMS comes from the failed runs (median 0.10°, RMS over integer-correct runs 0.36°).
+- 50-epoch independent windows: 0.35° (K = 5), 0.18° (K = 9) against 0.13° and 0.09° for the full record.
+- 3D, K = 9: smoke test only (one layout), 0.15° against 0.145°.
+- Cycle slips: 0 true slips and 0 false flags over 83 cases. The detector is tested only on an injected slip, and cannot see steps close to 2π.
 
 ### Changes made after the first pass (no solver setting was tuned)
-Fixed the 3D bound (wrong gauge direction) and the random-trajectory bound (one run's path). Added the clustered-reference, tape-under-multipath, 3D receiver-noise and zero-spacing cases.
+Replaced the oscillator model; made carrier, aperture scale and timing-box half-width configurable; added the raw-data bound and the far-field study. The only solver change exposes the carrier and the box half-width. The first-pass results are kept in `results/wp3/stage1_5050model.*`.
 
 ### Where gauge information is kept out of the solve (condition 3a)
 - `cpsfm/solver.py` imports nothing from the generator or scorer. `solve()` receives only observables, a seed and prior settings.
@@ -66,15 +150,15 @@ Fixed the 3D bound (wrong gauge direction) and the random-trajectory bound (one 
 
 ### Assumptions shared by the generator and the solver or bound
 1. Carrier frequency, preamble, bandwidth, FDMA offsets and slot timing are known exactly.
-2. Both receivers capture the same transmitted burst. Coarse burst timestamps are exact to the sample (the generator rounds the true delay).
+2. Both receivers capture the same transmitted burst. Coarse burst timestamps are exact to the sample.
 3. Sample clock and carrier share one oscillator offset.
-4. Oscillator model: white FM plus random-walk FM, no flicker. The "+osc" bound uses the generator's exact parameters, so it is optimistic about how well the noise is known. The solver does not use them.
-5. White fraction at 1 s = 0.5 (my assumption). It implies L(1 kHz) of about -64 dBc/Hz at 915 MHz, which should be checked against a datasheet; it largely sets the headline error.
+4. Oscillator model: one fitted spectrum for all three devices, independent, stationary, scaled as (fc/502 MHz)². The bounds use exactly the generator's spectrum, so they are optimistic about how well the noise is known. The solver does not use it.
+5. The spectrum comes from one bench unit. Vibration, temperature and a moving platform are not modelled.
 6. Receiver noise: white, equal SNR (20 dB) on every link whatever the range or direction.
 7. Emitters and receivers are points: no antenna patterns, phase centres, coupling or polarisation.
 8. Emitters are static. Receiver 1 is static at the origin; only receiver 2 moves.
-9. Far field: the solver and bound assume it; the generator uses exact ranges (10 km) so the headline cases match by construction.
+9. Far field: the solver and bounds assume it; the generator uses exact ranges (10 km) so the headline cases match by construction.
 10. Multipath exists only in the generator. Truth is line of sight.
-11. FDMA channelisation is ideal (no interference between emitters). FDMA delay smoothing assumes smooth motion.
-12. Both are 2D coplanar in all non-3D cases.
+11. FDMA channelisation is ideal. FDMA delay smoothing assumes smooth motion.
+12. All non-3D cases are coplanar.
 13. Motion changes by less than half a cycle of double-difference phase per epoch (needed for unwrapping).

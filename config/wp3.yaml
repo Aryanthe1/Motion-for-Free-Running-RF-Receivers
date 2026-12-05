@@ -10,8 +10,11 @@ base:
   bw_Hz: 20.0e+6
   bw_fdma_Hz: 2.0e+6
   fdma_spacing_Hz: 2.5e+6
-  adev_1s: 1.0e-9          # NOMINAL (stock Pluto-class TCXO)
-  white_fraction: 0.5      # ASSUMPTION: share of the 1 s Allan variance that is white FM; rest random-walk FM
+  noise: pluto             # phase noise fitted to the published Pluto L(f), cpsfm/phase_noise.py; null = none
+  noise_boost_db: 0
+  fc_Hz: 915.0e+6
+  aperture_scale: 1.0      # scales the whole baseline (separation 1 m and motion)
+  timing_half_m: 0.3
   multipath_db: null
   range_m: 1.0e+4           # far field; "lab" = 3 to 15 m
   prior: timing
@@ -21,26 +24,40 @@ modes:
   full:  {runs: 4000}
 seed: 100
 # pass criteria, fixed before running: a K "succeeds" if integer success >= 0.99 and ambiguous fraction <= 0.01
+# G1 (chosen by the user after seeing stage 1): error <= 2x the oscillator-inclusive bound for K >= 5, no multipath
+# lab configuration "workable": succeeds AND 60 deg error <= 2x the oscillator-inclusive (far-field) bound, K = 5 and 9
 criteria: {integer_success: 0.99, ambiguous_fraction: 0.01, g1_factor: 2.0}
 sweeps:
-  - {name: nominal_1e-9,    K: [3,4,5,6,7,8,9]}
-  - {name: better_ref_1e-10, K: [3,4,5,6,7,8,9], adev_1s: 1.0e-10}
-  - {name: awgn_only,       K: [3,4,5,6,7,8,9], adev_1s: 0}
-  - {name: mp_20dB,         K: [3,4,5,6,7,8,9], multipath_db: -20}
+  - {name: nominal_pluto,   K: [3,4,5,6,7,8,9]}
+  # 1 kHz level raised to the user's stated worst case, -80 dBc/Hz at 915 MHz (fit gives -101.9)
+  - {name: stress_minus80,  K: [3,4,5,6,7,8,9], noise_boost_db: 21.9}
+  - {name: awgn_only,       K: [3,4,5,6,7,8,9], noise: null}
   - {name: mp_35dB,         K: [5,7,9], multipath_db: -35}
+  - {name: mp_20dB,         K: [5,7,9], multipath_db: -20}
+  - {name: mp_20dB_box1,    K: [5,7,9], multipath_db: -20, timing_half_m: 1.0}
+  - {name: mp_20dB_box2,    K: [5,7,9], multipath_db: -20, timing_half_m: 2.0}
   - {name: mp_10dB,         K: [5,7,9], multipath_db: -10}
+  - {name: mp_10dB_box1,    K: [5,7,9], multipath_db: -10, timing_half_m: 1.0}
+  - {name: mp_10dB_box2,    K: [5,7,9], multipath_db: -10, timing_half_m: 2.0}
+  - {name: mp_20dB_tape,    K: [5,7,9], multipath_db: -20, prior: tape}
+  - {name: mp_10dB_tape,    K: [5,9], multipath_db: -10, prior: tape}
   - {name: fdma,            K: [5,9], mode: fdma}
   - {name: traj_linear,     K: [5,9], traj: linear}
   - {name: traj_radial,     K: [5,9], traj: radial}
   - {name: traj_random,     K: [5,9], traj: random}
-  - {name: lab_range,       K: [5,9], range_m: lab}
+  - {name: sector_120,      K: [5,9], sector_deg: 120}
+  - {name: sector_180,      K: [5,9], sector_deg: 180}
   - {name: tape_prior,      K: [5,9], prior: tape}
   - {name: window_50,       K: [5,9], window: 50}
   - {name: smoke_3d,        K: [9], D: 3}
-  # added after the first stage-1 pass (poor-geometry targets, tape prior under multipath, two checks)
-  - {name: sector_120,      K: [5,9], sector_deg: 120}
-  - {name: sector_180,      K: [5,9], sector_deg: 180}
-  - {name: mp_20dB_tape,    K: [5,7,9], multipath_db: -20, prior: tape}
-  - {name: smoke_3d_awgn,   K: [9], D: 3, adev_1s: 0}
-  - {name: mp_10dB_tape,    K: [5,9], multipath_db: -10, prior: tape}
-  - {name: diag_fdma_zero_spacing, K: [5,9], mode: fdma, fdma_spacing_Hz: 0.0}
+  - {name: smoke_3d_awgn,   K: [9], D: 3, noise: null}
+  # lab range with the far-field solver
+  - {name: lab_915_ap1.0,   K: [5,9], range_m: lab}
+  - {name: lab_433_ap1.0,   K: [5,9], range_m: lab, fc_Hz: 433.0e+6}
+  - {name: at15_915_ap0.3,  K: [5,9], range_m: 15, aperture_scale: 0.3}
+  - {name: at15_433_ap1.0,  K: [5,9], range_m: 15, fc_Hz: 433.0e+6}
+  - {name: at15_433_ap0.5,  K: [5,9], range_m: 15, fc_Hz: 433.0e+6, aperture_scale: 0.5}
+  - {name: at15_433_ap0.3,  K: [5,9], range_m: 15, fc_Hz: 433.0e+6, aperture_scale: 0.3}
+  - {name: at15_433_ap0.15, K: [5,9], range_m: 15, fc_Hz: 433.0e+6, aperture_scale: 0.15}
+  - {name: far_433_ap0.3,   K: [5,9], fc_Hz: 433.0e+6, aperture_scale: 0.3}
+  - {name: lab_433_ap0.3,   K: [5,9], range_m: lab, fc_Hz: 433.0e+6, aperture_scale: 0.3}

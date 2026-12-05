@@ -1,0 +1,227 @@
+{
+ "lab_915_ap1.0": {
+  "fc_MHz": 915.0,
+  "range_m": "lab",
+  "aperture_scale": 1.0,
+  "max_separation_m": 1.0,
+  "path_wavelengths": 4.790928304176825,
+  "displacement_wavelengths": 1.5250000000000004,
+  "heldout_phase_change_rms_deg": 279.6539372447564,
+  "K": {
+   "5": {
+    "succeeds": false,
+    "err_deg": 14.703896906093128,
+    "ratio_60deg": 110.05568989256237,
+    "worst_target_ratio": 2048.5362167713147,
+    "workable": false
+   },
+   "9": {
+    "succeeds": true,
+    "err_deg": 25.70326891252966,
+    "ratio_60deg": 269.0598158935669,
+    "worst_target_ratio": 478.6592920456294,
+    "workable": false
+   }
+  }
+ },
+ "lab_433_ap1.0": {
+  "fc_MHz": 433.0,
+  "range_m": "lab",
+  "aperture_scale": 1.0,
+  "max_separation_m": 1.0,
+  "path_wavelengths": 2.267182465255263,
+  "displacement_wavelengths": 0.7216666666666668,
+  "heldout_phase_change_rms_deg": 132.33896702402131,
+  "K": {
+   "5": {
+    "succeeds": true,
+    "err_deg": 8.262318741948615,
+    "ratio_60deg": 63.41991221953734,
+    "worst_target_ratio": 210.4211883727348,
+    "workable": false
+   },
+   "9": {
+    "succeeds": true,
+    "err_deg": 12.165382825038495,
+    "ratio_60deg": 130.45113462351443,
+    "worst_target_ratio": 231.82090011439377,
+    "workable": false
+   }
+  }
+ },
+ "at15_915_ap0.3": {
+  "fc_MHz": 915.0,
+  "range_m": 15,
+  "aperture_scale": 0.3,
+  "max_separation_m": 0.3,
+  "path_wavelengths": 1.4372784912530476,
+  "displacement_wavelengths": 0.4575000000000002,
+  "heldout_phase_change_rms_deg": 83.89618117342691,
+  "K": {
+   "5": {
+    "succeeds": true,
+    "err_deg": 0.7479371079323924,
+    "ratio_60deg": 5.598157749299571,
+    "worst_target_ratio": 21.995002065298443,
+    "workable": false
+   },
+   "9": {
+    "succeeds": true,
+    "err_deg": 1.073418457556259,
+    "ratio_60deg": 11.236460761068978,
+    "worst_target_ratio": 24.03876894198595,
+    "workable": false
+   }
+  }
+ },
+ "at15_433_ap1.0": {
+  "fc_MHz": 433.0,
+  "range_m": 15,
+  "aperture_scale": 1.0,
+  "max_separation_m": 1.0,
+  "path_wavelengths": 2.267182465255263,
+  "displacement_wavelengths": 0.7216666666666668,
+  "heldout_phase_change_rms_deg": 132.33896702402131,
+  "K": {
+   "5": {
+    "succeeds": true,
+    "err_deg": 3.6446890931258764,
+    "ratio_60deg": 27.975907196607853,
+    "worst_target_ratio": 120.27151765369962,
+    "workable": false
+   },
+   "9": {
+    "succeeds": true,
+    "err_deg": 5.515007347366711,
+    "ratio_60deg": 59.13821013838334,
+    "worst_target_ratio": 131.91924903188593,
+    "workable": false
+   }
+  }
+ },
+ "at15_433_ap0.5": {
+  "fc_MHz": 433.0,
+  "range_m": 15,
+  "aperture_scale": 0.5,
+  "max_separation_m": 0.5,
+  "path_wavelengths": 1.1335912326276314,
+  "displacement_wavelengths": 0.3608333333333334,
+  "heldout_phase_change_rms_deg": 66.16948351201066,
+  "K": {
+   "5": {
+    "succeeds": true,
+    "err_deg": 0.9605848258228075,
+    "ratio_60deg": 7.373257705951728,
+    "worst_target_ratio": 29.67224179791372,
+    "workable": false
+   },
+   "9": {
+    "succeeds": true,
+    "err_deg": 1.3975154437091521,
+    "ratio_60deg": 14.985757366428478,
+    "worst_target_ratio": 32.56650565910946,
+    "workable": false
+   }
+  }
+ },
+ "at15_433_ap0.3": {
+  "fc_MHz": 433.0,
+  "range_m": 15,
+  "aperture_scale": 0.3,
+  "max_separation_m": 0.3,
+  "path_wavelengths": 0.6801547395765788,
+  "displacement_wavelengths": 0.21650000000000008,
+  "heldout_phase_change_rms_deg": 39.701690107206396,
+  "K": {
+   "5": {
+    "succeeds": true,
+    "err_deg": 0.37116338470464005,
+    "ratio_60deg": 2.84897617875283,
+    "worst_target_ratio": 10.676075886620007,
+    "workable": false
+   },
+   "9": {
+    "succeeds": true,
+    "err_deg": 0.512741941085357,
+    "ratio_60deg": 5.498204943126099,
+    "worst_target_ratio": 11.689574182920545,
+    "workable": false
+   }
+  }
+ },
+ "at15_433_ap0.15": {
+  "fc_MHz": 433.0,
+  "range_m": 15,
+  "aperture_scale": 0.15,
+  "max_separation_m": 0.15,
+  "path_wavelengths": 0.3400773697882894,
+  "displacement_wavelengths": 0.10825000000000004,
+  "heldout_phase_change_rms_deg": 19.850845053603198,
+  "K": {
+   "5": {
+    "succeeds": true,
+    "err_deg": 0.15516173629537588,
+    "ratio_60deg": 1.1909905685099438,
+    "worst_target_ratio": 2.8361273443527866,
+    "workable": true
+   },
+   "9": {
+    "succeeds": true,
+    "err_deg": 0.1563675949908763,
+    "ratio_60deg": 1.676752016625949,
+    "worst_target_ratio": 3.0551979635212363,
+    "workable": true
+   }
+  }
+ },
+ "far_433_ap0.3": {
+  "fc_MHz": 433.0,
+  "range_m": 10000.0,
+  "aperture_scale": 0.3,
+  "max_separation_m": 0.3,
+  "path_wavelengths": 0.6801547395765788,
+  "displacement_wavelengths": 0.21650000000000008,
+  "heldout_phase_change_rms_deg": 39.701690107206396,
+  "K": {
+   "5": {
+    "succeeds": true,
+    "err_deg": 0.13057386945163055,
+    "ratio_60deg": 1.0022590022755193,
+    "worst_target_ratio": 1.0229524098364682,
+    "workable": true
+   },
+   "9": {
+    "succeeds": true,
+    "err_deg": 0.09095676905034053,
+    "ratio_60deg": 0.9753424035193349,
+    "worst_target_ratio": 0.9861835268688105,
+    "workable": true
+   }
+  }
+ },
+ "lab_433_ap0.3": {
+  "fc_MHz": 433.0,
+  "range_m": "lab",
+  "aperture_scale": 0.3,
+  "max_separation_m": 0.3,
+  "path_wavelengths": 0.6801547395765788,
+  "displacement_wavelengths": 0.21650000000000008,
+  "heldout_phase_change_rms_deg": 39.701690107206396,
+  "K": {
+   "5": {
+    "succeeds": true,
+    "err_deg": 0.9288035447060005,
+    "ratio_60deg": 7.129310925198878,
+    "worst_target_ratio": 17.584747572161202,
+    "workable": false
+   },
+   "9": {
+    "succeeds": true,
+    "err_deg": 1.1335168863255785,
+    "ratio_60deg": 12.154863193597611,
+    "worst_target_ratio": 20.035111770888964,
+    "workable": false
+   }
+  }
+ }
+}

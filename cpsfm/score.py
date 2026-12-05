@@ -1,8 +1,7 @@
 """WP3 scoring and bounds. The ONLY place gauge information (target direction relative to emitter 1, and
 emitter 2's side) is used. Host NumPy; small matrices."""
 import numpy as np, backend as B
-from cpsfm import stage_a as sa
-from cpsfm.sim import FC, KAPPA, noise_params
+from cpsfm import stage_a as sa, phase_noise as pn
 
 wrap = lambda a: (a + np.pi) % (2 * np.pi) - np.pi
 
@@ -21,10 +20,11 @@ def gauge_map(u_true, U_est):
     e3 = np.cross(e1, e2) * (h * np.sign(np.linalg.det(U_est[:, :3])))[:, None]
     return e1[:, :, None] * t1[None, None] + e2[:, :, None] * t2[None, None] + e3[:, :, None] * t3[None, None]
 
-def score(est, truth):
+def score(est, truth, half=0.3):
     """Held-out phase error per target, integer success, cycle slips, ambiguity."""
     dd = B.asnumpy(est["dd"]); R, N, K1 = dd.shape
-    ut = truth["targets"]
+    ut = truth["targets"]; KAPPA = 2 * np.pi * truth["fc_Hz"] / 3e8
+    t_err, t_in = [], []
     err = np.empty((R, N, len(ut))); int_ok = np.ones(R, bool); amb = np.zeros(R, bool)
     k_true = np.round((truth["dd"] - dd) / (2 * np.pi))   # cycle offset of the unwrapped series
     for w in est["windows"]:
@@ -33,6 +33,9 @@ def score(est, truth):
         int_ok &= (ints == np.round(np.median(k_true[:, s:s + n], axis=1))).all(1)
         amb |= B.asnumpy(w["amb"])
         M = gauge_map(truth["u"], U)
+        # how far the delay-based start estimate is from the truth, in the solver's frame
+        diff = B.asnumpy(w["b_timing"]) - np.einsum("rij,rj->ri", M, truth["b"][:, s:s + n].mean(1))
+        t_err.append(np.linalg.norm(diff, axis=1)); t_in.append(np.abs(diff).max(1) <= half)
         utest = np.einsum("rij,tj->rti", M, ut)
         pred = KAPPA * np.einsum("rnd,rtd->rnt", b, utest - U[:, None, 0])
         err[:, s:s + n] = wrap(pred - truth["dd_target"][:, s:s + n])
@@ -43,7 +46,9 @@ def score(est, truth):
     slnear = slip_core.copy(); slnear[:, :-1] |= slip_core[:, 1:]; slnear[:, 1:] |= slip_core[:, :-1]
     d = np.rad2deg(err)
     good = int_ok & ~amb
-    return {"runs": R, "integer_success": float(int_ok.mean()), "ambiguous_fraction": float(amb.mean()),
+    t_err = np.concatenate(t_err); t_in = np.concatenate(t_in)
+    return {"timing_error_m_median_p90": [float(np.median(t_err)), float(np.percentile(t_err, 90))],
+            "truth_inside_timing_box": float(t_in.mean()), "runs": R, "integer_success": float(int_ok.mean()), "ambiguous_fraction": float(amb.mean()),
             "heldout_rms_deg": np.sqrt((d**2).mean((0, 1))).tolist(),
             "heldout_median_abs_deg": np.median(np.abs(d), axis=(0, 1)).tolist(),
             "heldout_rms_deg_integer_ok": np.sqrt((d[good]**2).mean((0, 1))).tolist() if good.any() else None,
@@ -51,24 +56,29 @@ def score(est, truth):
             "slip_flags": int(fl.sum()), "slip_false_flags": int((fl & ~slnear).sum())}
 
 def noise_model(c, K, S_occ_bw, wander=True):
-    """Covariance of the (K-1) DD phases of one epoch [rad^2] and the single-difference burst sd (no wander)."""
+    """Covariance of the (K-1) DD phases of one epoch [rad^2] and the single-difference burst sd (no wander).
+    DD = M e, with e the per-burst single differences: AWGN (variance sig^2) plus two receivers' phase noise."""
     S, occ = sa.make_preamble(S_occ_bw, 5)
     sig = np.sqrt(2) * sa.crb(occ, c["snr_db"])[0]
-    h0 = noise_params(c["adev_1s"], c["white_fraction"])[0] if (c["adev_1s"] and wander) else 0.0
-    q = 2 * (2 * np.pi * FC)**2 * h0 / 2                 # rad^2/s of the two receivers' relative white-FM walk
-    s2 = sig**2 + q * (sa.NTOT / sa.FS) / 12             # in-burst walk averaged over the preamble
     if c["mode"] == "fdma":
-        return s2 * (np.eye(K - 1) + 1), sig
-    a = np.arange(1, K) / (K + 1); Tref = (K + 1) * c["slot_s"]
-    cov = s2 * (np.eye(K - 1) + np.outer(1 - a, 1 - a) + np.outer(a, a))
-    cov += q * Tref * (np.minimum.outer(a, a) - np.outer(a, a))          # Brownian bridge between ref bursts
-    return cov, sig
+        slots = np.zeros(K, int); Mx = np.hstack([-np.ones((K - 1, 1)), np.eye(K - 1)])
+    else:
+        slots = np.r_[0, np.arange(1, K), K + 1]; a = np.arange(1, K) / (K + 1)
+        Mx = np.hstack([-(1 - a)[:, None], np.eye(K - 1), -a[:, None]])
+    E = sig**2 * np.eye(len(slots))
+    if c["noise"] and wander:
+        C = pn.cov_lags(c["slot_s"], sa.NTOT / sa.FS, float(c["fc_Hz"]), c["noise_boost_db"])
+        if c["mode"] != "fdma":
+            E += 2 * C[np.abs(slots[:, None] - slots[None])]
+        # FDMA bursts are simultaneous: the oscillator term is common to all and cancels in DD
+    return Mx @ E @ Mx.T, sig
 
 def crb(c, truth, wander, run=0):
     """Std (deg) of the held-out prediction per target with per-epoch (theta,b) free, u1 fixed, integers known.
     RMS over epochs (first run's trajectory). None when not identifiable."""
     u, b = truth["u"], truth["b"][run]; K, D = u.shape
     cov, sig = noise_model(c, K, truth["bw_Hz"], wander)
+    KAPPA = 2 * np.pi * truth["fc_Hz"] / 3e8
     if K - 1 < D:
         return None, sig
     W = np.linalg.inv(cov)
@@ -94,11 +104,12 @@ def crb(c, truth, wander, run=0):
             Dn[:, :, j] -= v[:, None]
     F = np.einsum("nij,ik,nkl->jl", Dn, P, Dn)
     s = np.linalg.svd(F, compute_uv=False)
-    if len(cols) and s[-1] <= 1e-10 * s[0]:
+    if len(cols) and s[-1] <= 1e-10 * s[0]:     # not identifiable
         return None, sig
     Fi = np.linalg.inv(F)
     H = np.einsum("ij,njl->nil", Q @ A.T @ W, Dn)         # (N,D,p)
     covb = Q + H @ Fi @ H.transpose(0, 2, 1)
     g = KAPPA * (truth["targets"] - u[0])                 # (T,D)
     var = np.einsum("td,nde,te->nt", g, covb, g)
-    return np.rad2deg(np.sqrt(var.mean(0))).tolist(), sig
+    sd = np.rad2deg(np.sqrt(var.mean(0)))
+    return (sd.tolist() if np.all(sd < 180) else None), sig      # beyond 180 deg: numerically unidentifiable

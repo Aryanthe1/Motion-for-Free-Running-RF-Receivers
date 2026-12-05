@@ -1,64 +1,88 @@
 == wp3 quick
+C:\dev\sim_v4\Motion-for-Free-Running-RF-Receivers\cpsfm\score.py:114: RuntimeWarning: invalid value encountered in sqrt
+  sd = np.rad2deg(np.sqrt(var.mean(0)))
 motion over the record (wavelengths): {'rotary': (4.79, 1.53), 'linear': (3.05, 3.05), 'random': (1.7, 0.94), 'radial': (3.05, 1.53)}
-nominal_1e-9      K3 int 0.010 amb 1.000 | 60deg err   97.22 crbA    nan crbF    nan | worst  109.20 @ 135 cdop   nan crbF    nan | slips 0 det 0 false 0 | 4.3s
-nominal_1e-9      K4 int 1.000 amb 1.000 | 60deg err  104.30 crbA    nan crbF    nan | worst  106.78 @ -45 cdop   nan crbF    nan | slips 0 det 0 false 0 | 3.7s
-nominal_1e-9      K5 int 1.000 amb 0.000 | 60deg err    2.00 crbA  0.129 crbF  2.016 | worst    3.98 @ 165 cdop  1.13 crbF   4.06 | slips 0 det 0 false 0 | 4.6s
-nominal_1e-9      K6 int 1.000 amb 0.000 | 60deg err    1.52 crbA  0.105 crbF  1.465 | worst    3.52 @ 180 cdop  1.08 crbF   3.39 | slips 0 det 0 false 0 | 5.6s
-nominal_1e-9      K7 int 1.000 amb 0.000 | 60deg err    1.53 crbA  0.102 crbF  1.410 | worst    3.74 @ 180 cdop  1.06 crbF   3.38 | slips 0 det 0 false 0 | 6.5s
-nominal_1e-9      K8 int 1.000 amb 0.000 | 60deg err    1.71 crbA  0.099 crbF  1.428 | worst    3.28 @ 150 cdop  0.97 crbF   2.87 | slips 0 det 0 false 0 | 7.3s
-nominal_1e-9      K9 int 1.000 amb 0.000 | 60deg err    1.38 crbA  0.093 crbF  1.251 | worst    2.48 @ 165 cdop  0.84 crbF   2.49 | slips 0 det 0 false 0 | 8.6s
-better_ref_1e-10  K3 int 0.020 amb 1.000 | 60deg err   97.38 crbA    nan crbF    nan | worst  110.50 @ 135 cdop   nan crbF    nan | slips 0 det 0 false 0 | 3.2s
-better_ref_1e-10  K4 int 1.000 amb 1.000 | 60deg err  100.63 crbA    nan crbF    nan | worst  114.01 @ -60 cdop   nan crbF    nan | slips 0 det 0 false 0 | 3.8s
-better_ref_1e-10  K5 int 1.000 amb 0.000 | 60deg err    0.24 crbA  0.129 crbF  0.240 | worst    0.45 @ 165 cdop  1.13 crbF   0.46 | slips 0 det 0 false 0 | 4.5s
-better_ref_1e-10  K6 int 1.000 amb 0.000 | 60deg err    0.19 crbA  0.105 crbF  0.183 | worst    0.40 @ 180 cdop  1.08 crbF   0.40 | slips 0 det 0 false 0 | 5.6s
-better_ref_1e-10  K7 int 1.000 amb 0.000 | 60deg err    0.18 crbA  0.102 crbF  0.178 | worst    0.42 @ 180 cdop  1.06 crbF   0.41 | slips 0 det 0 false 0 | 6.5s
-better_ref_1e-10  K8 int 1.000 amb 0.000 | 60deg err    0.20 crbA  0.099 crbF  0.180 | worst    0.37 @ 165 cdop  0.98 crbF   0.35 | slips 0 det 0 false 0 | 7.3s
-better_ref_1e-10  K9 int 1.000 amb 0.000 | 60deg err    0.17 crbA  0.093 crbF  0.159 | worst    0.29 @ 180 cdop  0.85 crbF   0.30 | slips 0 det 0 false 0 | 8.6s
-awgn_only         K3 int 0.018 amb 1.000 | 60deg err   94.05 crbA    nan crbF    nan | worst  109.80 @ 135 cdop   nan crbF    nan | slips 0 det 0 false 0 | 2.7s
-awgn_only         K4 int 1.000 amb 1.000 | 60deg err  103.97 crbA    nan crbF    nan | worst  109.01 @ -60 cdop   nan crbF    nan | slips 0 det 0 false 0 | 3.4s
-awgn_only         K5 int 1.000 amb 0.000 | 60deg err    0.13 crbA  0.129 crbF  0.129 | worst    0.22 @-135 cdop  1.16 crbF   0.21 | slips 0 det 0 false 0 | 4.0s
-awgn_only         K6 int 1.000 amb 0.000 | 60deg err    0.11 crbA  0.105 crbF  0.105 | worst    0.21 @-135 cdop  1.10 crbF   0.20 | slips 0 det 0 false 0 | 5.0s
-awgn_only         K7 int 1.000 amb 0.000 | 60deg err    0.10 crbA  0.102 crbF  0.102 | worst    0.20 @-150 cdop  1.07 crbF   0.19 | slips 0 det 0 false 0 | 5.8s
-awgn_only         K8 int 1.000 amb 0.000 | 60deg err    0.10 crbA  0.099 crbF  0.099 | worst    0.18 @ 180 cdop  0.98 crbF   0.18 | slips 0 det 0 false 0 | 6.5s
-awgn_only         K9 int 1.000 amb 0.000 | 60deg err    0.09 crbA  0.093 crbF  0.093 | worst    0.15 @-135 cdop  0.82 crbF   0.15 | slips 0 det 0 false 0 | 7.7s
-mp_20dB           K3 int 0.085 amb 1.000 | 60deg err  103.64 crbA    nan crbF    nan | worst  111.42 @  90 cdop   nan crbF    nan | slips 0 det 0 false 0 | 4.6s
-mp_20dB           K4 int 0.000 amb 1.000 | 60deg err  104.18 crbA    nan crbF    nan | worst  105.58 @ 135 cdop   nan crbF    nan | slips 0 det 0 false 0 | 4.3s
-mp_20dB           K5 int 0.003 amb 0.000 | 60deg err   24.60 crbA  0.129 crbF  2.016 | worst  161.43 @-105 cdop  1.08 crbF   2.73 | slips 0 det 0 false 0 | 5.0s
-mp_20dB           K6 int 0.000 amb 0.000 | 60deg err   26.13 crbA  0.105 crbF  1.465 | worst  167.51 @ 180 cdop  1.08 crbF   3.39 | slips 0 det 0 false 0 | 6.3s
-mp_20dB           K7 int 0.000 amb 0.000 | 60deg err   71.89 crbA  0.102 crbF  1.410 | worst  156.07 @ 180 cdop  1.06 crbF   3.38 | slips 0 det 0 false 0 | 7.2s
-mp_20dB           K8 int 0.000 amb 0.000 | 60deg err   30.06 crbA  0.099 crbF  1.428 | worst  161.67 @ -15 cdop  0.14 crbF   0.32 | slips 0 det 0 false 0 | 8.4s
-mp_20dB           K9 int 0.000 amb 0.000 | 60deg err   27.79 crbA  0.093 crbF  1.251 | worst  163.70 @ -15 cdop  0.14 crbF   0.32 | slips 0 det 0 false 0 | 9.8s
-mp_35dB           K5 int 1.000 amb 0.000 | 60deg err    2.66 crbA  0.129 crbF  2.016 | worst    4.19 @-165 cdop  1.16 crbF   3.87 | slips 0 det 0 false 0 | 5.2s
-mp_35dB           K7 int 1.000 amb 0.000 | 60deg err    2.03 crbA  0.102 crbF  1.410 | worst    3.82 @ 180 cdop  1.06 crbF   3.38 | slips 0 det 0 false 0 | 7.5s
-mp_35dB           K9 int 1.000 amb 0.000 | 60deg err    1.57 crbA  0.093 crbF  1.251 | worst    2.94 @-135 cdop  0.82 crbF   2.29 | slips 0 det 0 false 0 | 9.8s
-mp_10dB           K5 int 0.000 amb 0.000 | 60deg err   34.02 crbA  0.129 crbF  2.016 | worst  162.32 @ -60 cdop  0.76 crbF   1.65 | slips 0 det 0 false 0 | 5.2s
-mp_10dB           K7 int 0.000 amb 0.000 | 60deg err   38.28 crbA  0.102 crbF  1.410 | worst  159.38 @ -60 cdop  0.63 crbF   1.41 | slips 0 det 0 false 0 | 7.5s
-mp_10dB           K9 int 0.000 amb 0.003 | 60deg err  164.13 crbA  0.093 crbF  1.251 | worst  176.90 @ -30 cdop  0.28 crbF   0.64 | slips 0 det 0 false 0 | 9.9s
-fdma              K5 int 1.000 amb 0.000 | 60deg err    1.47 crbA  0.405 crbF  0.636 | worst    2.07 @-120 cdop  1.23 crbF   1.09 | slips 0 det 0 false 0 | 4.1s
-fdma              K9 int 1.000 amb 0.000 | 60deg err    1.73 crbA  0.299 crbF  0.469 | worst    2.90 @-120 cdop  0.85 crbF   0.75 | slips 0 det 0 false 0 | 8.2s
-traj_linear       K5 int 0.003 amb 1.000 | 60deg err  103.23 crbA  0.123 crbF  1.916 | worst  114.95 @ -45 cdop  0.56 crbF   1.16 | slips 0 det 0 false 0 | 4.6s
-traj_linear       K9 int 0.000 amb 1.000 | 60deg err  107.86 crbA  0.091 crbF  1.210 | worst  109.28 @  15 cdop  0.14 crbF   0.31 | slips 0 det 0 false 0 | 8.8s
-traj_radial       K5 int 1.000 amb 1.000 | 60deg err  104.01 crbA    nan crbF    nan | worst  127.45 @-150 cdop   nan crbF    nan | slips 0 det 0 false 0 | 4.6s
-traj_radial       K9 int 0.995 amb 1.000 | 60deg err  105.36 crbA    nan crbF    nan | worst  107.18 @ 120 cdop   nan crbF    nan | slips 0 det 0 false 0 | 8.8s
-traj_random       K5 int 0.990 amb 0.000 | 60deg err    7.23 crbA  0.401 crbF  6.225 | worst   16.16 @ -30 cdop  1.34 crbF   3.55 | slips 0 det 0 false 0 | 6.0s
-traj_random       K9 int 0.983 amb 0.028 | 60deg err   11.70 crbA  0.333 crbF  5.847 | worst   16.74 @ 120 cdop  1.76 crbF   4.94 | slips 0 det 0 false 0 | 10.1s
-lab_range         K5 int 0.425 amb 0.000 | 60deg err   14.88 crbA  0.129 crbF  2.016 | worst  128.44 @-105 cdop  1.08 crbF   2.73 | slips 0 det 0 false 0 | 4.5s
-lab_range         K9 int 1.000 amb 0.000 | 60deg err   25.78 crbA  0.093 crbF  1.251 | worst   64.36 @-105 cdop  0.75 crbF   1.95 | slips 0 det 0 false 0 | 8.8s
-tape_prior        K5 int 1.000 amb 0.000 | 60deg err    2.00 crbA  0.129 crbF  2.016 | worst    3.98 @ 165 cdop  1.13 crbF   4.06 | slips 0 det 0 false 0 | 4.8s
-tape_prior        K9 int 1.000 amb 0.000 | 60deg err    1.38 crbA  0.093 crbF  1.251 | worst    2.48 @ 165 cdop  0.84 crbF   2.49 | slips 0 det 0 false 0 | 9.0s
-window_50         K5 int 0.968 amb 0.000 | 60deg err    6.83 crbA  0.129 crbF  2.016 | worst   15.31 @ 105 cdop  1.01 crbF   3.35 | slips 0 det 0 false 0 | 6.8s
-window_50         K9 int 1.000 amb 0.000 | 60deg err    3.77 crbA  0.093 crbF  1.251 | worst    4.69 @-105 cdop  0.75 crbF   1.95 | slips 0 det 0 false 0 | 16.2s
-smoke_3d          K9 int 1.000 amb 0.000 | 60deg err    2.05 crbA  0.141 crbF  1.933 | worst    4.78 @   6 cdop  1.26 crbF   4.28 | slips 0 det 0 false 0 | 9.7s
-sector_120        K5 int 1.000 amb 0.000 | 60deg err    4.10 crbA  0.251 crbF  4.075 | worst   22.71 @-150 cdop 10.32 crbF  21.95 | slips 0 det 0 false 0 | 4.6s
-sector_120        K9 int 1.000 amb 0.000 | 60deg err    5.17 crbA  0.204 crbF  5.102 | worst   23.84 @-150 cdop  7.87 crbF  24.22 | slips 0 det 0 false 0 | 8.8s
-sector_180        K5 int 1.000 amb 0.000 | 60deg err    2.89 crbA  0.169 crbF  2.915 | worst    5.85 @-135 cdop  2.47 crbF   5.80 | slips 0 det 0 false 0 | 4.6s
-sector_180        K9 int 1.000 amb 0.000 | 60deg err    3.86 crbA  0.138 crbF  3.879 | worst    6.72 @-135 cdop  2.13 crbF   6.76 | slips 0 det 0 false 0 | 8.8s
-mp_20dB_tape      K5 int 1.000 amb 0.000 | 60deg err    9.72 crbA  0.129 crbF  2.016 | worst   14.81 @-105 cdop  1.08 crbF   2.73 | slips 0 det 0 false 0 | 5.4s
-mp_20dB_tape      K7 int 1.000 amb 0.000 | 60deg err    7.24 crbA  0.102 crbF  1.410 | worst    9.89 @-105 cdop  0.95 crbF   2.48 | slips 0 det 0 false 0 | 7.6s
-mp_20dB_tape      K9 int 1.000 amb 0.000 | 60deg err    4.00 crbA  0.093 crbF  1.251 | worst   11.19 @-120 cdop  0.79 crbF   2.14 | slips 0 det 0 false 0 | 10.1s
-smoke_3d_awgn     K9 int 1.000 amb 0.000 | 60deg err    0.14 crbA  0.141 crbF  0.141 | worst    0.26 @   6 cdop  1.26 crbF   0.23 | slips 0 det 0 false 0 | 8.9s
-mp_10dB_tape      K5 int 1.000 amb 0.000 | 60deg err   26.61 crbA  0.129 crbF  2.016 | worst   34.67 @-105 cdop  1.08 crbF   2.73 | slips 0 det 0 false 0 | 5.4s
-mp_10dB_tape      K9 int 1.000 amb 0.003 | 60deg err   10.67 crbA  0.093 crbF  1.251 | worst   41.70 @-135 cdop  0.82 crbF   2.29 | slips 0 det 0 false 0 | 10.1s
-diag_fdma_zero_spacing K5 int 1.000 amb 0.000 | 60deg err    0.64 crbA  0.405 crbF  0.636 | worst    1.16 @-165 cdop  1.31 crbF   1.16 | slips 0 det 0 false 0 | 4.0s
-diag_fdma_zero_spacing K9 int 1.000 amb 0.000 | 60deg err    0.47 crbA  0.299 crbF  0.469 | worst    0.81 @ 180 cdop  0.91 crbF   0.81 | slips 0 det 0 false 0 | 8.2s
-wall s this session 32; sum of case times 407
+nominal_pluto     K3 int 0.018 amb 1.000 | 60deg err   99.34 crbA    nan crbF    nan | worst  109.55 @ 135 cdop   nan crbF    nan | raw 17.313 box 0.23 | slips 0 det 0 false 0 | 10.3s
+nominal_pluto     K4 int 1.000 amb 1.000 | 60deg err  103.86 crbA    nan crbF    nan | worst  110.18 @ -60 cdop   nan crbF    nan | raw 16.219 box 0.54 | slips 0 det 0 false 0 | 5.1s
+nominal_pluto     K5 int 1.000 amb 0.000 | 60deg err    0.13 crbA  0.129 crbF  0.134 | worst    0.23 @-135 cdop  1.16 crbF   0.21 | raw  0.128 box 1.00 | slips 0 det 0 false 0 | 5.8s
+nominal_pluto     K6 int 1.000 amb 0.000 | 60deg err    0.11 crbA  0.105 crbF  0.109 | worst    0.21 @-150 cdop  1.12 crbF   0.21 | raw  0.108 box 1.00 | slips 0 det 0 false 0 | 7.0s
+nominal_pluto     K7 int 1.000 amb 0.000 | 60deg err    0.11 crbA  0.102 crbF  0.105 | worst    0.21 @-150 cdop  1.07 crbF   0.20 | raw  0.105 box 1.00 | slips 0 det 0 false 0 | 7.9s
+nominal_pluto     K8 int 1.000 amb 0.000 | 60deg err    0.10 crbA  0.099 crbF  0.102 | worst    0.18 @ 180 cdop  0.98 crbF   0.18 | raw  0.101 box 1.00 | slips 0 det 0 false 0 | 8.8s
+nominal_pluto     K9 int 1.000 amb 0.000 | 60deg err    0.09 crbA  0.093 crbF  0.096 | worst    0.16 @-150 cdop  0.84 crbF   0.16 | raw  0.095 box 1.00 | slips 0 det 0 false 0 | 10.3s
+stress_minus80    K3 int 0.015 amb 1.000 | 60deg err   99.22 crbA    nan crbF    nan | worst  110.17 @ 135 cdop   nan crbF    nan | raw 198.195 box 0.23 | slips 0 det 0 false 0 | 9.1s
+stress_minus80    K4 int 1.000 amb 1.000 | 60deg err  103.38 crbA    nan crbF    nan | worst  114.47 @ -45 cdop   nan crbF    nan | raw 177.538 box 0.29 | slips 0 det 0 false 0 | 5.1s
+stress_minus80    K5 int 1.000 amb 0.000 | 60deg err    0.43 crbA  0.129 crbF  0.437 | worst    0.78 @ 165 cdop  1.13 crbF   0.78 | raw  0.431 box 1.00 | slips 0 det 0 false 0 | 5.8s
+stress_minus80    K6 int 1.000 amb 0.000 | 60deg err    0.34 crbA  0.105 crbF  0.342 | worst    0.70 @-165 cdop  1.11 crbF   0.72 | raw  0.341 box 1.00 | slips 0 det 0 false 0 | 7.1s
+stress_minus80    K7 int 1.000 amb 0.000 | 60deg err    0.33 crbA  0.102 crbF  0.331 | worst    0.73 @ 180 cdop  1.06 crbF   0.72 | raw  0.331 box 1.00 | slips 0 det 0 false 0 | 8.1s
+stress_minus80    K8 int 1.000 amb 0.000 | 60deg err    0.34 crbA  0.099 crbF  0.332 | worst    0.64 @ 165 cdop  0.98 crbF   0.64 | raw  0.331 box 1.00 | slips 0 det 0 false 0 | 8.9s
+stress_minus80    K9 int 1.000 amb 0.000 | 60deg err    0.30 crbA  0.093 crbF  0.298 | worst    0.53 @ 180 cdop  0.85 crbF   0.55 | raw  0.297 box 1.00 | slips 0 det 0 false 0 | 10.4s
+awgn_only         K3 int 0.018 amb 1.000 | 60deg err   98.43 crbA    nan crbF    nan | worst  109.43 @ 135 cdop   nan crbF    nan | raw  0.214 box 0.23 | slips 0 det 0 false 0 | 3.1s
+awgn_only         K4 int 1.000 amb 1.000 | 60deg err  104.17 crbA    nan crbF    nan | worst  109.83 @ -60 cdop   nan crbF    nan | raw  0.160 box 0.52 | slips 0 det 0 false 0 | 3.5s
+awgn_only         K5 int 1.000 amb 0.000 | 60deg err    0.13 crbA  0.129 crbF  0.129 | worst    0.22 @-135 cdop  1.16 crbF   0.21 | raw  0.121 box 1.00 | slips 0 det 0 false 0 | 4.2s
+awgn_only         K6 int 1.000 amb 0.000 | 60deg err    0.11 crbA  0.105 crbF  0.105 | worst    0.20 @-135 cdop  1.10 crbF   0.20 | raw  0.104 box 1.00 | slips 0 det 0 false 0 | 5.3s
+awgn_only         K7 int 1.000 amb 0.000 | 60deg err    0.10 crbA  0.102 crbF  0.102 | worst    0.20 @-150 cdop  1.07 crbF   0.19 | raw  0.101 box 1.00 | slips 0 det 0 false 0 | 6.2s
+awgn_only         K8 int 1.000 amb 0.000 | 60deg err    0.10 crbA  0.099 crbF  0.099 | worst    0.18 @ 180 cdop  0.98 crbF   0.18 | raw  0.096 box 1.00 | slips 0 det 0 false 0 | 7.0s
+awgn_only         K9 int 1.000 amb 0.000 | 60deg err    0.09 crbA  0.093 crbF  0.093 | worst    0.15 @-135 cdop  0.82 crbF   0.15 | raw  0.092 box 1.00 | slips 0 det 0 false 0 | 8.3s
+mp_35dB           K5 int 1.000 amb 0.000 | 60deg err    1.74 crbA  0.129 crbF  0.134 | worst    2.81 @-105 cdop  1.08 crbF   0.20 | raw  0.128 box 1.00 | slips 0 det 0 false 0 | 6.4s
+mp_35dB           K7 int 1.000 amb 0.000 | 60deg err    1.33 crbA  0.102 crbF  0.105 | worst    1.60 @ -90 cdop  0.86 crbF   0.16 | raw  0.105 box 1.00 | slips 0 det 0 false 0 | 8.6s
+mp_35dB           K9 int 1.000 amb 0.000 | 60deg err    0.71 crbA  0.093 crbF  0.096 | worst    1.86 @-120 cdop  0.79 crbF   0.15 | raw  0.095 box 1.00 | slips 0 det 0 false 0 | 11.3s
+mp_20dB           K5 int 0.000 amb 0.000 | 60deg err   17.88 crbA  0.129 crbF  0.134 | worst  161.61 @-105 cdop  1.08 crbF   0.20 | raw  0.128 box 0.00 | slips 0 det 0 false 0 | 6.5s
+mp_20dB           K7 int 0.000 amb 0.000 | 60deg err   71.88 crbA  0.102 crbF  0.105 | worst  156.47 @ 180 cdop  1.06 crbF   0.20 | raw  0.105 box 0.00 | slips 0 det 0 false 0 | 8.8s
+mp_20dB           K9 int 0.000 amb 0.000 | 60deg err   27.77 crbA  0.093 crbF  0.096 | worst  163.71 @ -15 cdop  0.14 crbF   0.03 | raw  0.095 box 0.00 | slips 0 det 0 false 0 | 11.2s
+mp_20dB_box1      K5 int 0.480 amb 0.000 | 60deg err  119.42 crbA  0.129 crbF  0.134 | worst  127.92 @  30 cdop  0.39 crbF   0.07 | raw  0.128 box 1.00 | slips 0 det 0 false 0 | 6.5s
+mp_20dB_box1      K7 int 1.000 amb 0.000 | 60deg err    7.06 crbA  0.102 crbF  0.105 | worst    9.49 @-105 cdop  0.95 crbF   0.18 | raw  0.105 box 1.00 | slips 0 det 0 false 0 | 8.9s
+mp_20dB_box1      K9 int 1.000 amb 0.000 | 60deg err    3.72 crbA  0.093 crbF  0.096 | worst   10.92 @-120 cdop  0.79 crbF   0.15 | raw  0.095 box 1.00 | slips 0 det 0 false 0 | 11.5s
+mp_20dB_box2      K5 int 0.328 amb 0.000 | 60deg err  115.14 crbA  0.129 crbF  0.134 | worst  125.14 @-135 cdop  1.16 crbF   0.21 | raw  0.128 box 1.00 | slips 0 det 0 false 0 | 7.1s
+mp_20dB_box2      K7 int 1.000 amb 0.000 | 60deg err    7.06 crbA  0.102 crbF  0.105 | worst    9.49 @-105 cdop  0.95 crbF   0.18 | raw  0.105 box 1.00 | slips 0 det 0 false 0 | 9.5s
+mp_20dB_box2      K9 int 1.000 amb 0.000 | 60deg err    3.72 crbA  0.093 crbF  0.096 | worst   10.92 @-120 cdop  0.79 crbF   0.15 | raw  0.095 box 1.00 | slips 0 det 0 false 0 | 12.1s
+mp_10dB           K5 int 0.000 amb 0.000 | 60deg err   33.98 crbA  0.129 crbF  0.134 | worst  162.36 @ -60 cdop  0.76 crbF   0.14 | raw  0.128 box 0.00 | slips 0 det 0 false 0 | 6.4s
+mp_10dB           K7 int 0.000 amb 0.003 | 60deg err   35.62 crbA  0.102 crbF  0.105 | worst  159.62 @ -60 cdop  0.63 crbF   0.12 | raw  0.105 box 0.00 | slips 0 det 0 false 0 | 8.7s
+mp_10dB           K9 int 0.000 amb 0.000 | 60deg err  164.13 crbA  0.093 crbF  0.096 | worst  176.92 @ -30 cdop  0.28 crbF   0.05 | raw  0.095 box 0.00 | slips 0 det 0 false 0 | 11.3s
+mp_10dB_box1      K5 int 0.000 amb 0.000 | 60deg err  140.81 crbA  0.129 crbF  0.134 | worst  154.06 @ -60 cdop  0.76 crbF   0.14 | raw  0.128 box 0.45 | slips 0 det 0 false 0 | 6.6s
+mp_10dB_box1      K7 int 0.480 amb 0.003 | 60deg err   25.25 crbA  0.102 crbF  0.105 | worst  120.26 @ 150 cdop  1.00 crbF   0.19 | raw  0.105 box 0.46 | slips 0 det 0 false 0 | 8.9s
+mp_10dB_box1      K9 int 0.635 amb 0.000 | 60deg err   19.20 crbA  0.093 crbF  0.096 | worst  103.36 @-120 cdop  0.79 crbF   0.15 | raw  0.095 box 0.58 | slips 0 det 0 false 0 | 11.4s
+mp_10dB_box2      K5 int 0.000 amb 0.000 | 60deg err  137.17 crbA  0.129 crbF  0.134 | worst  148.03 @ -60 cdop  0.76 crbF   0.14 | raw  0.128 box 1.00 | slips 0 det 0 false 0 | 7.1s
+mp_10dB_box2      K7 int 0.233 amb 0.003 | 60deg err  131.49 crbA  0.102 crbF  0.105 | worst  131.49 @  60 cdop  0.57 crbF   0.11 | raw  0.105 box 1.00 | slips 0 det 0 false 0 | 9.5s
+mp_10dB_box2      K9 int 0.935 amb 0.000 | 60deg err   38.85 crbA  0.093 crbF  0.096 | worst   49.71 @-165 cdop  0.84 crbF   0.16 | raw  0.095 box 1.00 | slips 0 det 0 false 0 | 12.2s
+mp_20dB_tape      K5 int 1.000 amb 0.000 | 60deg err    9.49 crbA  0.129 crbF  0.134 | worst   14.58 @-105 cdop  1.08 crbF   0.20 | raw  0.128 box 0.00 | slips 0 det 0 false 0 | 6.6s
+mp_20dB_tape      K7 int 1.000 amb 0.000 | 60deg err    7.06 crbA  0.102 crbF  0.105 | worst    9.49 @-105 cdop  0.95 crbF   0.18 | raw  0.105 box 0.00 | slips 0 det 0 false 0 | 8.9s
+mp_20dB_tape      K9 int 1.000 amb 0.000 | 60deg err    3.72 crbA  0.093 crbF  0.096 | worst   10.92 @-120 cdop  0.79 crbF   0.15 | raw  0.095 box 0.00 | slips 0 det 0 false 0 | 11.5s
+mp_10dB_tape      K5 int 1.000 amb 0.000 | 60deg err   26.53 crbA  0.129 crbF  0.134 | worst   34.59 @-105 cdop  1.08 crbF   0.20 | raw  0.128 box 0.00 | slips 0 det 0 false 0 | 6.6s
+mp_10dB_tape      K9 int 1.000 amb 0.000 | 60deg err   10.55 crbA  0.093 crbF  0.096 | worst   41.59 @-135 cdop  0.82 crbF   0.15 | raw  0.095 box 0.00 | slips 0 det 0 false 0 | 11.4s
+fdma              K5 int 1.000 amb 0.000 | 60deg err    1.29 crbA  0.405 crbF  0.405 | worst    1.79 @-120 cdop  1.23 crbF   0.69 | raw  0.404 box 1.00 | slips 0 det 0 false 0 | 5.2s
+fdma              K9 int 1.000 amb 0.000 | 60deg err    1.69 crbA  0.299 crbF  0.299 | worst    2.84 @-120 cdop  0.85 crbF   0.48 | raw  0.299 box 1.00 | slips 0 det 0 false 0 | 9.6s
+traj_linear       K5 int 0.000 amb 1.000 | 60deg err  103.60 crbA  0.123 crbF  0.127 | worst  104.74 @  30 cdop  0.37 crbF   0.07 | raw  0.122 box 0.07 | slips 0 det 0 false 0 | 5.9s
+traj_linear       K9 int 0.000 amb 1.000 | 60deg err   97.43 crbA  0.091 crbF  0.094 | worst  107.94 @ -90 cdop  0.68 crbF   0.13 | raw  0.094 box 0.24 | slips 0 det 0 false 0 | 10.3s
+traj_radial       K5 int 0.963 amb 1.000 | 60deg err  102.16 crbA    nan crbF    nan | worst  108.09 @-150 cdop   nan crbF    nan | raw 131.733 box 0.14 | slips 0 det 0 false 0 | 5.8s
+traj_radial       K9 int 1.000 amb 1.000 | 60deg err  102.97 crbA    nan crbF    nan | worst  111.44 @  15 cdop   nan crbF    nan | raw 45.508 box 0.34 | slips 0 det 0 false 0 | 10.3s
+traj_random       K5 int 1.000 amb 0.000 | 60deg err    0.37 crbA  0.401 crbF  0.414 | worst    0.53 @-105 cdop  2.93 crbF   0.54 | raw  0.448 box 1.00 | slips 0 det 0 false 0 | 13.9s
+traj_random       K9 int 0.983 amb 0.015 | 60deg err    6.13 crbA  0.333 crbF  0.347 | worst   13.70 @ -90 cdop  2.64 crbF   0.50 | raw  0.145 box 0.99 | slips 0 det 0 false 0 | 21.2s
+sector_120        K5 int 1.000 amb 0.000 | 60deg err    0.26 crbA  0.251 crbF  0.260 | worst    1.92 @-150 cdop 10.32 crbF   1.90 | raw  0.221 box 1.00 | slips 0 det 0 false 0 | 6.1s
+sector_120        K9 int 1.000 amb 0.000 | 60deg err    0.22 crbA  0.204 crbF  0.214 | worst    1.53 @-150 cdop  7.87 crbF   1.47 | raw  0.179 box 1.00 | slips 0 det 0 false 0 | 10.2s
+sector_180        K5 int 1.000 amb 0.000 | 60deg err    0.17 crbA  0.169 crbF  0.175 | worst    0.48 @-135 cdop  2.47 crbF   0.46 | raw  0.154 box 1.00 | slips 0 det 0 false 0 | 5.8s
+sector_180        K9 int 1.000 amb 0.000 | 60deg err    0.14 crbA  0.138 crbF  0.146 | worst    0.41 @-135 cdop  2.13 crbF   0.40 | raw  0.127 box 1.00 | slips 0 det 0 false 0 | 10.2s
+tape_prior        K5 int 1.000 amb 0.000 | 60deg err    0.13 crbA  0.129 crbF  0.134 | worst    0.23 @-135 cdop  1.16 crbF   0.21 | raw  0.128 box 1.00 | slips 0 det 0 false 0 | 6.0s
+tape_prior        K9 int 1.000 amb 0.000 | 60deg err    0.09 crbA  0.093 crbF  0.096 | worst    0.16 @-150 cdop  0.84 crbF   0.16 | raw  0.095 box 1.00 | slips 0 det 0 false 0 | 10.5s
+window_50         K5 int 1.000 amb 0.000 | 60deg err    0.35 crbA  0.129 crbF  0.134 | worst    0.45 @-105 cdop  1.08 crbF   0.20 | raw  0.128 box 1.00 | slips 0 det 0 false 0 | 8.1s
+window_50         K9 int 1.000 amb 0.000 | 60deg err    0.18 crbA  0.093 crbF  0.096 | worst    0.25 @-105 cdop  0.75 crbF   0.14 | raw  0.095 box 1.00 | slips 0 det 0 false 0 | 17.8s
+smoke_3d          K9 int 1.000 amb 0.000 | 60deg err    0.15 crbA  0.141 crbF  0.145 | worst    0.27 @   6 cdop  1.26 crbF   0.24 | raw    nan box 1.00 | slips 0 det 0 false 0 | 10.7s
+smoke_3d_awgn     K9 int 1.000 amb 0.000 | 60deg err    0.14 crbA  0.141 crbF  0.141 | worst    0.26 @   6 cdop  1.26 crbF   0.23 | raw    nan box 1.00 | slips 0 det 0 false 0 | 8.8s
+lab_915_ap1.0     K5 int 0.417 amb 0.000 | 60deg err   14.70 crbA  0.129 crbF  0.134 | worst  128.95 @-105 cdop  1.08 crbF   0.20 | raw  0.128 box 1.00 | slips 0 det 0 false 0 | 5.8s
+lab_915_ap1.0     K9 int 1.000 amb 0.000 | 60deg err   25.70 crbA  0.093 crbF  0.096 | worst   64.39 @-105 cdop  0.75 crbF   0.14 | raw  0.095 box 1.00 | slips 0 det 0 false 0 | 10.2s
+lab_433_ap1.0     K5 int 1.000 amb 0.000 | 60deg err    8.26 crbA  0.129 crbF  0.130 | worst   40.09 @-105 cdop  1.08 crbF   0.20 | raw  0.124 box 1.00 | slips 0 det 0 false 0 | 10.4s
+lab_433_ap1.0     K9 int 1.000 amb 0.000 | 60deg err   12.17 crbA  0.093 crbF  0.093 | worst   30.47 @-105 cdop  0.75 crbF   0.14 | raw  0.093 box 1.00 | slips 0 det 0 false 0 | 10.2s
+at15_915_ap0.3    K5 int 1.000 amb 0.000 | 60deg err    0.75 crbA  0.129 crbF  0.134 | worst    4.36 @-105 cdop  1.08 crbF   0.20 | raw  0.128 box 1.00 | slips 0 det 0 false 0 | 5.8s
+at15_915_ap0.3    K9 int 1.000 amb 0.000 | 60deg err    1.07 crbA  0.093 crbF  0.096 | worst    3.27 @-105 cdop  0.75 crbF   0.14 | raw  0.095 box 1.00 | slips 0 det 0 false 0 | 10.3s
+at15_433_ap1.0    K5 int 1.000 amb 0.000 | 60deg err    3.64 crbA  0.129 crbF  0.130 | worst   23.19 @-105 cdop  1.08 crbF   0.20 | raw  0.124 box 1.00 | slips 0 det 0 false 0 | 5.8s
+at15_433_ap1.0    K9 int 1.000 amb 0.000 | 60deg err    5.52 crbA  0.093 crbF  0.093 | worst   17.45 @-105 cdop  0.75 crbF   0.14 | raw  0.093 box 1.00 | slips 0 det 0 false 0 | 10.2s
+at15_433_ap0.5    K5 int 1.000 amb 0.000 | 60deg err    0.96 crbA  0.129 crbF  0.130 | worst    5.75 @-105 cdop  1.08 crbF   0.20 | raw  0.124 box 1.00 | slips 0 det 0 false 0 | 5.9s
+at15_433_ap0.5    K9 int 1.000 amb 0.000 | 60deg err    1.40 crbA  0.093 crbF  0.093 | worst    4.33 @-105 cdop  0.75 crbF   0.14 | raw  0.093 box 1.00 | slips 0 det 0 false 0 | 10.3s
+at15_433_ap0.3    K5 int 1.000 amb 0.000 | 60deg err    0.37 crbA  0.129 crbF  0.130 | worst    2.07 @-105 cdop  1.08 crbF   0.20 | raw  0.124 box 1.00 | slips 0 det 0 false 0 | 5.8s
+at15_433_ap0.3    K9 int 1.000 amb 0.000 | 60deg err    0.51 crbA  0.093 crbF  0.093 | worst    1.56 @-105 cdop  0.75 crbF   0.14 | raw  0.093 box 1.00 | slips 0 det 0 false 0 | 10.3s
+at15_433_ap0.15   K5 int 1.000 amb 0.000 | 60deg err    0.16 crbA  0.129 crbF  0.130 | worst    0.55 @-105 cdop  1.08 crbF   0.20 | raw  0.124 box 1.00 | slips 0 det 0 false 0 | 5.8s
+at15_433_ap0.15   K9 int 1.000 amb 0.000 | 60deg err    0.16 crbA  0.093 crbF  0.093 | worst    0.41 @-105 cdop  0.75 crbF   0.14 | raw  0.093 box 1.00 | slips 0 det 0 false 0 | 10.3s
+far_433_ap0.3     K5 int 1.000 amb 0.000 | 60deg err    0.13 crbA  0.129 crbF  0.130 | worst    0.21 @-165 cdop  1.16 crbF   0.21 | raw  0.124 box 1.00 | slips 0 det 0 false 0 | 5.9s
+far_433_ap0.3     K9 int 1.000 amb 0.000 | 60deg err    0.09 crbA  0.093 crbF  0.093 | worst    0.15 @ 180 cdop  0.85 crbF   0.15 | raw  0.093 box 1.00 | slips 0 det 0 false 0 | 10.2s
+lab_433_ap0.3     K5 int 1.000 amb 0.000 | 60deg err    0.93 crbA  0.129 crbF  0.130 | worst    3.41 @-105 cdop  1.08 crbF   0.20 | raw  0.124 box 1.00 | slips 0 det 0 false 0 | 5.8s
+lab_433_ap0.3     K9 int 1.000 amb 0.000 | 60deg err    1.13 crbA  0.093 crbF  0.093 | worst    2.67 @-105 cdop  0.75 crbF   0.14 | raw  0.093 box 1.00 | slips 0 det 0 false 0 | 10.3s
+wall s this session 710; sum of case times 709

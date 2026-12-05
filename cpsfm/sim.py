@@ -5,11 +5,10 @@ Truth (delays, carrier phase) is float64; IQ is complex64. Returns observables a
 the solver is only ever given the observables.
 """
 import numpy as np, backend as B
-from cpsfm import stage_a as sa
+from cpsfm import stage_a as sa, phase_noise as pn
 
 C = 3e8
-FC = 915e6
-KAPPA = 2 * np.pi * FC / C
+FC = 915e6                                              # default carrier; cases may override with fc_Hz
 LAYOUT = [0.3, -0.9, 1.6, -2.4, 2.6, -0.2, 1.0, -1.7, -3.0]          # first 7 are fim5.py's angles (rad)
 PPM = 25e-6
 
@@ -49,20 +48,6 @@ def directions(K, D, layout_seed=0):
     u = np.random.default_rng(layout_seed).standard_normal((K, 3))
     return u / np.linalg.norm(u, axis=1, keepdims=True)
 
-def noise_params(adev_1s, white_fraction):
-    """h0 (white FM) and q2 (random-walk FM) giving ADEV(1 s)=adev_1s, split by variance at 1 s."""
-    return 2 * white_fraction * adev_1s**2, 3 * (1 - white_fraction) * adev_1s**2
-
-def time_error(g, shape, t, h0, q2):
-    """Clock time error x(t) [s] on increasing times t: white FM + random-walk FM, exact on any grid."""
-    xp = B.xp
-    dt = xp.diff(xp.asarray(t), prepend=xp.asarray(t[:1]))
-    z = lambda: g.standard_normal(shape + (len(t),))
-    dy = xp.sqrt(q2 * dt) * z()
-    y_prev = xp.cumsum(dy, -1) - dy
-    dx = y_prev * dt + 0.5 * dt * dy + xp.sqrt(q2 * dt**3 / 12) * z() + xp.sqrt(h0 / 2 * dt) * z()
-    return xp.cumsum(dx, -1)
-
 def wall_paths(e, p, gamma_db, walls=(4.0, 3.0)):
     """First-order image paths off four walls (x=+-4 m, y=+-3 m) near the receivers.
 
@@ -79,7 +64,7 @@ def wall_paths(e, p, gamma_db, walls=(4.0, 3.0)):
         extra.append(d2 - d1); amp.append(xp.where(same, 10 ** (gamma_db / 20) * d1 / d2, 0.0))
     return xp.stack(extra, -1), xp.stack(amp, -1)
 
-def synth_estimate(g, S, occ, phc, cfo, tau, rate, a_p, dtau_p, f_k, walk_sd, tx_walk, snr_db):
+def synth_estimate(g, S, occ, phc, cfo, tau, rate, a_p, dtau_p, f_k, amp, tx_walk, snr_db):
     """One chunk of bursts: raw IQ then stage-A estimate. Delay ramps per repeat with the sample-clock offset."""
     xp = B.xp; M = phc.shape[0]; cx = xp.complex64
     f = xp.asarray(sa.F)
@@ -92,20 +77,24 @@ def synth_estimate(g, S, occ, phc, cfo, tau, rate, a_p, dtau_p, f_k, walk_sd, tx
     x = xp.fft.ifft(xp.asarray(S).astype(cx)[None, None] * H, axis=2).astype(cx).reshape(M, sa.NTOT)
     n = xp.arange(sa.NTOT, dtype=xp.float64) - sa.NC
     ph = (phc[:, None] + 2 * np.pi / sa.FS * cfo[:, None] * n[None]).astype(xp.float32)
-    if walk_sd > 0:                                                          # white-FM walk inside the burst
-        w = xp.cumsum(g.standard_normal((M, sa.NTOT), dtype=xp.float32), axis=1) * np.float32(walk_sd)
-        w = tx_walk - w
-        ph += w - w[:, sa.NC:sa.NC + 1]
+    if amp is not None:                                  # zero-mean phase noise inside the burst, tx minus rx
+        ph += tx_walk - burst_noise(g, M, amp)
     x *= xp.exp(1j * ph).astype(cx)
     sig2 = sa.FS / (occ.sum() * sa.FS / sa.NSYM * 10 ** (snr_db / 10))
     x += (g.standard_normal((M, sa.NTOT, 2), dtype=xp.float32) * np.float32(np.sqrt(sig2 / 2))).view(cx)[..., 0]
     return sa.estimate(x, S, occ)
+
+def burst_noise(g, M, amp):
+    xp = B.xp
+    z = g.standard_normal((M, len(amp), 2), dtype=xp.float32).view(xp.complex64)[..., 0]
+    return xp.fft.irfft(z * xp.asarray(amp), n=sa.NTOT, axis=1).astype(xp.float32)
 
 def simulate(c, K, seed, targets_rel, chunk=3000):
     """Returns (obs, truth). c: case dict (see config/wp3.yaml)."""
     xp = B.xp; D = c["D"]; R = c["runs"]; N = c["epochs"]; Tep = c["epoch_s"]; dlt = c["slot_s"]
     host = np.random.default_rng(seed); g = B.rng(seed + 1)
     fdma = c["mode"] == "fdma"
+    FC = float(c["fc_Hz"]); KAPPA = 2 * np.pi * FC / C
     u = directions(K, D)
     if c.get("sector_deg"):                              # references clustered in a sector (poor-geometry targets)
         s_ = np.deg2rad(c["sector_deg"]); a_ = np.linspace(-s_ / 2, s_ / 2, K) + 0.3
@@ -121,7 +110,7 @@ def simulate(c, K, seed, targets_rel, chunk=3000):
     tb = (tn[:, None] + off[None]).ravel()              # (N*S,) burst times
     uniq_t, inv = np.unique(tb, return_inverse=True)
     T = N * Tep
-    b = baseline(c["traj"], np.r_[tn, tb], T, host, R, D)
+    b = baseline(c["traj"], np.r_[tn, tb], T, host, R, D) * c["aperture_scale"]
     bn, bb = b[:, :N], b[:, N:]                          # at epoch starts, at burst times
     if c["range_m"] == "lab":
         rng_k = host.uniform(3, 15, K); rng_t = 8.0
@@ -133,8 +122,13 @@ def simulate(c, K, seed, targets_rel, chunk=3000):
     eps = host.uniform(-PPM, PPM, (R, 3)); delta0 = host.uniform(-1e-6, 1e-6, (R, 2))
     eps_tx = host.uniform(-PPM, PPM, (R, K)) if fdma else np.repeat(eps[:, :1], K, 1)
     lo = host.uniform(-np.pi, np.pi, (R, 3))
-    h0, q2 = noise_params(c["adev_1s"], c["white_fraction"]) if c["adev_1s"] else (0.0, 0.0)
-    x = time_error(g, (R, 3), uniq_t, h0, q2)[:, :, xp.asarray(inv)]   # (R,3,N*S)
+    Tb = sa.NTOT / sa.FS
+    if c["noise"]:                                       # radians at the carrier, per device, (R,3,N*S)
+        grid = np.rint(uniq_t / dlt).astype(np.int64)
+        assert np.allclose(grid * dlt, uniq_t, atol=1e-9), "burst times must be multiples of the slot"
+        x = pn.sample(g, R, 3, grid, dlt, Tb, FC, c["noise_boost_db"])[:, :, xp.asarray(inv)]
+    else:
+        x = xp.zeros((R, 3, len(tb)))
 
     X = lambda a: xp.asarray(a)
     idx = X(np.tile(emit, N))
@@ -151,7 +145,7 @@ def simulate(c, K, seed, targets_rel, chunk=3000):
         et = X(eps_tx)[:, idx]; er = X(eps[:, 1 + i])[:, None]
         tau = r / C + X(delta0[:, i])[:, None] + er * t
         phc = (2 * np.pi * FC * (et - er) * t - 2 * np.pi * fk * r / C - 2 * np.pi * (fk - FC) * (tau - r / C)
-               + X(lo[:, 0])[:, None] - X(lo[:, 1 + i])[:, None] + 2 * np.pi * FC * (x[:, 0] - x[:, 1 + i]))
+               + X(lo[:, 0])[:, None] - X(lo[:, 1 + i])[:, None] + x[:, 0] - x[:, 1 + i])
         coarse = xp.round(tau * sa.FS) - 1                 # coarse burst sync, assumed perfect (time stamp)
         d = {"phc": xp.angle(xp.exp(1j * phc)), "cfo": FC * (et - er), "res": tau - coarse / sa.FS,
              "rate": er - et, "coarse": coarse, "fk": xp.broadcast_to(fk, r.shape)}
@@ -162,22 +156,21 @@ def simulate(c, K, seed, targets_rel, chunk=3000):
 
     bw = c["bw_fdma_Hz"] if fdma else c["bw_Hz"]
     S, occ = sa.make_preamble(bw, 5)
-    walk_sd = 2 * np.pi * FC * np.sqrt(h0 / 2 / sa.FS) if h0 else 0.0
+    amp = pn.burst_bin_amplitude(sa.NTOT, sa.FS, FC, c["noise_boost_db"]) if c["noise"] else None
     M = R * N * S_
     for s in range(0, M, chunk):
         m = min(chunk, M - s)
-        tx_walk = (xp.cumsum(g.standard_normal((m, sa.NTOT), dtype=xp.float32), 1) * np.float32(walk_sd)
-                   if walk_sd else None)
+        tx_walk = burst_noise(g, m, amp) if amp is not None else None
         for i in range(2):
             d = flat[i]; pick = lambda k: d[k].reshape((M,) + d[k].shape[2:])[s:s + m]
             mp = c["multipath_db"] is not None
             ph, tau, cfo = synth_estimate(g, S, occ, pick("phc"), pick("cfo"), pick("res"), pick("rate"),
                                           pick("a_p") if mp else None, pick("dtau_p") if mp else None,
-                                          pick("fk"), walk_sd, tx_walk, c["snr_db"])
+                                          pick("fk"), amp, tx_walk, c["snr_db"])
             for k, v in (("phase", ph), ("delay", pick("coarse") / sa.FS + tau), ("cfo", cfo)):
                 out[k].reshape(M, 2)[s:s + m, i] = B.asnumpy(v)
 
-    obs = {**out, "K": K, "D": D, "mode": c["mode"], "slot_s": dlt, "epoch_s": Tep, "df_Hz": df}
+    obs = {**out, "K": K, "D": D, "mode": c["mode"], "slot_s": dlt, "epoch_s": Tep, "df_Hz": df, "fc_Hz": FC}
 
     # truth, for scoring only
     ut = np.stack([rotate_target(u, rel) for rel in targets_rel]) if D == 2 else target_dirs3(u, targets_rel)
@@ -186,7 +179,7 @@ def simulate(c, K, seed, targets_rel, chunk=3000):
         return d
     dr = dd_truth(e); drt = dd_truth(ut * rng_t)
     truth = {"u": u, "b": bn, "targets": ut, "dd": -KAPPA * (dr[:, :, 1:] - dr[:, :, :1]),
-             "dd_target": -KAPPA * (drt - dr[:, :, :1]), "bw_Hz": bw}
+             "dd_target": -KAPPA * (drt - dr[:, :, :1]), "bw_Hz": bw, "fc_Hz": FC, "burst_b": bb, "burst_t": tb.reshape(N, S_), "emit": emit}
     return obs, truth
 
 def rotate_target(u, rel):

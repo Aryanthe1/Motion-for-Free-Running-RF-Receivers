@@ -69,3 +69,38 @@ Measured by `tools/benchmark_rank.py` (`results/step0/rank_benchmark.json`): cas
 
 The whole case is {rc['gpu']['wall_s']/rc['cpu']['wall_s']:.0f} times faster on CPU. On the GPU, float64 SVD is {k['gpu_float64']/k['gpu_float32']:.0f} times slower than float32. The GPU is also no faster than the CPU in float32 at this size, so both reasons apply. This measurement does not separate card hardware from the CuPy batched-SVD implementation.
 """)
+
+# ---- oscillator phase noise (appended section), from results/wp3/phase_noise_fit.json
+p = json.load(open("results/wp3/phase_noise_fit.json"))
+spots = "\n".join(f"| {f:g} | {a:.2f} | |" for f, a in p["spots_close_dBc_Hz"]) 
+wide = {f: a for f, a in p["spots_wide_dBc_Hz"]}; close = {f: a for f, a in p["spots_close_dBc_Hz"]}
+res = {}
+for f, r in p["residual_dB"]:
+    res.setdefault(f, []).append(r)
+tab = "\n".join(f"| {f:g} | {close.get(f, '')} | {wide.get(f, '')} | {', '.join(f'{r:+.1f}' for r in res[f])} |" for f in sorted(set(close) | set(wide)))
+open("docs/precision.md", "a", encoding="utf-8").write(f"""
+## Oscillator phase-noise model
+
+**Source:** ADALM-PLUTO phase noise page, <{p['source']}> (page approved 10 Jun 2019). The values are the spot-noise tables printed on two Rohde & Schwarz FSWP captures on that page. They were transcribed from the images, not read off the traces.
+
+**Measured carrier: {p['carrier_measured_Hz']/1e6:.4f} MHz, not 915 MHz.** No 915 MHz curve was found on the page. The model is scaled by (fc / measured carrier)^2, which assumes ideal frequency multiplication. It is one unit, on a bench, warmed up.
+
+| offset (Hz) | close-in capture (dBc/Hz) | wide capture (dBc/Hz) | fit minus data (dB) |
+|---|---|---|---|
+{tab}
+
+The 50 MHz and 100 MHz points were left out: they lie beyond half the 40 MS/s sample rate.
+
+**Fit:** S_phi(f) = sum of c_i f^-i (S_phi = 2 x 10^(L/10)), non-negative coefficients, least squares in dB (`cpsfm/phase_noise.py`, `tools/fit_phase_noise.py`).
+
+| component | coefficient at the measured carrier |
+|---|---|
+""" + "\n".join(f"| {k} | {v:.3g} |" for k, v in p["coefficients_S_phi_at_502MHz"].items()) + f"""
+
+Residual: {p['rms_residual_dB']:.1f} dB RMS, {p['max_abs_residual_dB']:.1f} dB worst. **The data do not support white FM or random-walk FM at any significant level.** They need flicker FM plus phase-noise terms. A sum of power laws cannot follow the synthesiser's plateau near 100 kHz.
+
+Fitted L(f) at 915 MHz (dBc/Hz): """ + ", ".join(f"{k} Hz: {v:.1f}" for k, v in p["fit_L_at_915MHz"].items()) + """.
+Implied Allan deviation at 915 MHz: """ + ", ".join(f"{k}: {v:.2g}" for k, v in p["implied_adev"].items()) + """. The earlier "nominal" 1e-9 at 1 s was far noisier than this unit.
+
+**How it is simulated:** burst-averaged phase is drawn with the exact covariance of this spectrum (including aliasing onto the slot grid), per device, over the whole record. Fluctuation inside a burst is synthesised separately per sample. The bounds use the same covariance.
+""")

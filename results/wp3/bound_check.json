@@ -1,0 +1,172 @@
+{
+ "imports": {
+  "solver": [
+   "backend",
+   "numpy"
+  ],
+  "score": [
+   "backend",
+   "cpsfm.phase_noise",
+   "cpsfm.stage_a",
+   "numpy"
+  ],
+  "bound_raw": [
+   "cpsfm.phase_noise",
+   "numpy"
+  ]
+ },
+ "bounds": [
+  {
+   "case": "nominal_pluto",
+   "K": 3,
+   "processed_deg": null,
+   "raw_free_per_epoch_deg": null,
+   "raw_full_model_deg": 17.31300778126249
+  },
+  {
+   "case": "nominal_pluto",
+   "K": 4,
+   "processed_deg": null,
+   "raw_free_per_epoch_deg": 409.1266199593951,
+   "raw_full_model_deg": 16.218997726487743
+  },
+  {
+   "case": "nominal_pluto",
+   "K": 5,
+   "processed_deg": 0.133604150048464,
+   "raw_free_per_epoch_deg": 0.13360449018366946,
+   "raw_full_model_deg": 0.1275886646417386
+  },
+  {
+   "case": "nominal_pluto",
+   "K": 6,
+   "processed_deg": 0.10850069293923549,
+   "raw_free_per_epoch_deg": 0.1085050548965465,
+   "raw_full_model_deg": 0.10795784679707392
+  },
+  {
+   "case": "nominal_pluto",
+   "K": 9,
+   "processed_deg": 0.09552994313612855,
+   "raw_free_per_epoch_deg": 0.0955298184536645,
+   "raw_full_model_deg": 0.09518363401112288
+  },
+  {
+   "case": "stress_minus80",
+   "K": 3,
+   "processed_deg": null,
+   "raw_free_per_epoch_deg": null,
+   "raw_full_model_deg": 198.19468723253712
+  },
+  {
+   "case": "stress_minus80",
+   "K": 4,
+   "processed_deg": null,
+   "raw_free_per_epoch_deg": 1292.517958163812,
+   "raw_full_model_deg": 177.53820360586857
+  },
+  {
+   "case": "stress_minus80",
+   "K": 5,
+   "processed_deg": 0.43736726227148665,
+   "raw_free_per_epoch_deg": 0.4373698293316801,
+   "raw_full_model_deg": 0.43077240915426523
+  },
+  {
+   "case": "stress_minus80",
+   "K": 6,
+   "processed_deg": 0.3417945978225673,
+   "raw_free_per_epoch_deg": 0.34180938763133023,
+   "raw_full_model_deg": 0.3406844408949219
+  },
+  {
+   "case": "stress_minus80",
+   "K": 9,
+   "processed_deg": 0.29750428293643905,
+   "raw_free_per_epoch_deg": 0.29750251046238774,
+   "raw_full_model_deg": 0.29678472217668
+  },
+  {
+   "case": "awgn_only",
+   "K": 3,
+   "processed_deg": null,
+   "raw_free_per_epoch_deg": null,
+   "raw_full_model_deg": 0.21361849850365788
+  },
+  {
+   "case": "awgn_only",
+   "K": 4,
+   "processed_deg": null,
+   "raw_free_per_epoch_deg": 397.00872578449065,
+   "raw_full_model_deg": 0.1596733834873013
+  },
+  {
+   "case": "awgn_only",
+   "K": 5,
+   "processed_deg": 0.12930411495737387,
+   "raw_free_per_epoch_deg": 0.12930441224828101,
+   "raw_full_model_deg": 0.12073491194903352
+  },
+  {
+   "case": "awgn_only",
+   "K": 6,
+   "processed_deg": 0.10522700397325443,
+   "raw_free_per_epoch_deg": 0.10523121851590662,
+   "raw_full_model_deg": 0.10380152211466846
+  },
+  {
+   "case": "awgn_only",
+   "K": 9,
+   "processed_deg": 0.09258486589474174,
+   "raw_free_per_epoch_deg": 0.09258476879862021,
+   "raw_full_model_deg": 0.09173171035184452
+  }
+ ],
+ "low_frequency_sensitivity": [
+  {
+   "lowest_offset_Hz": 0.0762939453125,
+   "K": 3,
+   "raw_full_model_deg": 17.306554340071468
+  },
+  {
+   "lowest_offset_Hz": 0.0762939453125,
+   "K": 4,
+   "raw_full_model_deg": 16.20838722793999
+  },
+  {
+   "lowest_offset_Hz": 0.0762939453125,
+   "K": 5,
+   "raw_full_model_deg": 0.1275886646339219
+  },
+  {
+   "lowest_offset_Hz": 0.019073486328125,
+   "K": 3,
+   "raw_full_model_deg": 17.31300778126249
+  },
+  {
+   "lowest_offset_Hz": 0.019073486328125,
+   "K": 4,
+   "raw_full_model_deg": 16.218997726487743
+  },
+  {
+   "lowest_offset_Hz": 0.019073486328125,
+   "K": 5,
+   "raw_full_model_deg": 0.1275886646417386
+  },
+  {
+   "lowest_offset_Hz": 0.00476837158203125,
+   "K": 3,
+   "raw_full_model_deg": 17.313414795024237
+  },
+  {
+   "lowest_offset_Hz": 0.00476837158203125,
+   "K": 4,
+   "raw_full_model_deg": 16.21965848391137
+  },
+  {
+   "lowest_offset_Hz": 0.00476837158203125,
+   "K": 5,
+   "raw_full_model_deg": 0.1275886644638747
+  }
+ ]
+}

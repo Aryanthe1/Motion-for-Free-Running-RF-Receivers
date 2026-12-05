@@ -1,0 +1,26 @@
+{
+ "fdma_spacing_2.5MHz": {
+  "integer_success": 1.0,
+  "ambiguous_fraction": 0.0,
+  "rms_deg": 1.285432589980934,
+  "median_abs_deg": 0.7842480454809707,
+  "rms_deg_integer_ok": 1.285432589980934,
+  "bound_deg": 0.4047540523074838
+ },
+ "fdma_spacing_0": {
+  "integer_success": 1.0,
+  "ambiguous_fraction": 0.0,
+  "rms_deg": 0.4065389408724985,
+  "median_abs_deg": 0.27175709108325874,
+  "rms_deg_integer_ok": 0.4065389408724985,
+  "bound_deg": 0.4047540523074838
+ },
+ "random_K9": {
+  "integer_success": 0.9825,
+  "ambiguous_fraction": 0.015,
+  "rms_deg": 6.126614035235603,
+  "median_abs_deg": 0.09875251900881143,
+  "rms_deg_integer_ok": 0.358516331622004,
+  "bound_deg": 0.34664506301967224
+ }
+}

@@ -1,5 +1,5 @@
 import ast, inspect, numpy as np, yaml, backend as B
-from cpsfm import sim, solver, score, wp3
+from cpsfm import sim, solver, score, wp3, phase_noise as pn
 
 CFG = yaml.safe_load(open("config/wp3.yaml"))
 def case(**kw):
@@ -11,28 +11,37 @@ def test_solver_cannot_see_gauge_or_truth():
     modules = {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
     assert not {"sim", "score", "wp3"} & imported and "cpsfm" not in str(modules)
     params = set(inspect.signature(solver.solve).parameters)
-    assert params == {"obs", "seed", "prior", "tape_len", "starts", "iters", "window"}
+    assert params == {"obs", "seed", "prior", "tape_len", "starts", "iters", "window", "half"}
     obs, _ = sim.simulate(case(runs=1, epochs=5), 5, 1, [1.0])
-    assert set(obs) == {"phase", "delay", "cfo", "K", "D", "mode", "slot_s", "epoch_s", "df_Hz"}
+    assert set(obs) == {"phase", "delay", "cfo", "K", "D", "mode", "slot_s", "epoch_s", "df_Hz", "fc_Hz"}
 
-def test_oscillator_allan_deviation():
-    B.use("gpu" if B.GPU else "cpu")
-    h0, q2 = sim.noise_params(1e-9, 0.5)
-    t = np.arange(0, 400, 0.1)
-    x = B.asnumpy(sim.time_error(B.rng(0), (200,), t, h0, q2))
-    for m, tau in [(1, 0.1), (10, 1.0), (100, 10.0)]:
-        d = x[:, 2 * m:] - 2 * x[:, m:-m] + x[:, :-2 * m]
-        adev = np.sqrt(np.mean(d**2) / 2) / tau
-        assert abs(adev / np.sqrt(h0 / (2 * tau) + 2 * np.pi**2 * (q2 / (2 * np.pi**2)) * tau / 3) - 1) < 0.05
+def test_phase_noise_sampler_matches_its_covariance_and_theory():
+    dt, Tb = 1e-4, 2048 / 40e6
+    C = pn.cov_lags(dt, Tb, 915e6, 0)
+    idx = np.array([0, 1, 5, 100, 1000, 20000])
+    x = B.asnumpy(pn.sample(B.rng(0), 600, 3, idx, dt, Tb, 915e6, 0)).reshape(1800, -1)
+    inc = x[:, 1:] - x[:, :1]
+    want = 2 * (C[0] - C[idx[1:]])
+    assert np.allclose((inc**2).mean(0), want, rtol=0.12)
+    # the covariance itself against a direct integral of the spectrum (shared by generator and bounds).
+    # SECOND differences: under flicker FM a first difference depends on the lowest frequency modelled
+    # (it contains a frequency offset, which every solver and bound here leaves free).
+    f = np.r_[np.geomspace(1e-4, 100, 200000, endpoint=False), np.arange(100.0, 2e6, 1.0)]
+    S = pn.S_phi(f, 915e6) * np.sinc(f * Tb)**2
+    C = pn.cov_lags(dt, Tb, 915e6, 0)
+    for m in (1, 5, 100):
+        direct = np.trapezoid(S * 16 * np.sin(np.pi * f * m * dt)**4, f)
+        grid = 6 * C[0] - 8 * C[m] + 2 * C[2 * m]
+        assert abs(grid / direct - 1) < 0.03, (m, grid, direct)
 
 def test_clean_recovery_and_k4_flagged():
-    clean = dict(adev_1s=0, snr_db=80)
+    clean = dict(noise=None, snr_db=80)
     r = wp3.run_case(case(**clean), 5, 2)
     assert r["integer_success"] == 1 and r["ambiguous_fraction"] == 0 and max(r["heldout_rms_deg"]) < 1.0
     assert wp3.run_case(case(**clean), 4, 2)["ambiguous_fraction"] > 0.9
 
 def test_tdma_matches_fdma_free_of_drift():
-    r = wp3.run_case(case(adev_1s=0, snr_db=60), 5, 3)       # 25 ppm offsets present, no phase noise
+    r = wp3.run_case(case(noise=None, snr_db=60), 5, 3)       # 25 ppm offsets present, no phase noise
     assert r["integer_success"] == 1 and r["slips_true"] == 0 and max(r["heldout_rms_deg"]) < 1.0
 
 def test_slip_detector_on_injected_slip():

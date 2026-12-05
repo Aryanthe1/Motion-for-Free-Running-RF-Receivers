@@ -13,5 +13,10 @@
 - [x] Rank step stays on CPU; measured and written into `docs/precision.md`
 - [x] WP3 decisions (timing, oscillator model, gauge inputs)
 - [x] WP3 stage 1: build and reduced sweep (`results/wp3/stage1.md`)
-- [ ] WP3 stage 2: full run for gate G1 (awaiting your review and G1 wording)
+- [x] G1 bound chosen (oscillator-inclusive, after stage 1); bound independence checked; bound fixes documented
+- [x] Oscillator model refitted to the published Pluto L(f); stage-1 sweep rerun
+- [x] Far-field study (near-field identifiability count, Fraunhofer, lab configurations); limitation in FINDINGS
+- [x] Timing-prior box sweep
+- [ ] WP3 stage 2: full run for gate G1 (not authorised; about 2 h by linear extrapolation)
+- [ ] Hardware plan: lab or outdoors (your decision)
 - [ ] WP4 to WP10 (not started)

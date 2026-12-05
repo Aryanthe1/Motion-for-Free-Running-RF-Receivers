@@ -35,6 +35,6 @@ WP2 saves each finished case to `results/wp2/<mode>_cases.jsonl` and skips it on
 | `backend.py`, `cpsfm/` | Array backend and package |
 | `config/` | One YAML per experiment, with seeds |
 | `results/` | JSON and figures; `FINDINGS.md` |
-| `docs/` | `proof.md`, `check_proof.py`, `precision.md`, `plan.md`, `wp3_design.md` |
-| `tools/` | One-off benchmark and document generators |
+| `docs/` | `proof.md`, `check_proof.py`, `precision.md`, `plan.md`, `wp3_design.md`, `bound_fixes.md` |
+| `tools/` | Benchmarks, document generators and the stage-1 side studies (bound check, far field, lab and outdoor ranges) |
 | `*.py` in the root (`fim*.py`, `sigsim.py`, ...) | Original stage-A scripts, left unchanged. `fim.py` to `fim4.py` are not ported |

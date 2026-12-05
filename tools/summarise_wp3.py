@@ -1,42 +1,74 @@
-"""Writes results/wp3/stage1.md from results/wp3/quick.json. All numbers come from that file."""
-import json, numpy as np, yaml
-d = json.load(open("results/wp3/quick.json")); crit = d["config"]["criteria"]; rows = d["cases"]
-fmt = lambda v: "n/a" if v is None else f"{v:.2f}"
-def line(r):
-    i = r["target_rel_deg"].index(60) if r["case"]["D"] == 2 else 0
-    e = np.array(r["heldout_rms_deg"]); j = int(e.argmax())
-    at = lambda k, n: None if r[k] is None else r[k][n]
-    ratio = lambda k: None if r[k] is None else float(np.max(e / np.array(r[k])))
-    ok = r["integer_success"] >= crit["integer_success"] and r["ambiguous_fraction"] <= crit["ambiguous_fraction"]
-    return (f"| {r['name']} | {r['K']} | {'yes' if ok else 'NO'} | {r['integer_success']*100:.1f} | {r['ambiguous_fraction']*100:.1f} "
-            f"| {e[i]:.2f} | {fmt(at('crb_awgn_deg', i))} | {fmt(at('crb_full_deg', i))} "
-            f"| {e[j]:.2f} | {r['target_rel_deg'][j]} | {fmt(at('cdop', j))} | {fmt(at('crb_full_deg', j))} "
-            f"| {fmt(ratio('crb_awgn_deg'))} | {fmt(ratio('crb_full_deg'))} | {r['slips_true']}/{r['slips_detected']}/{r['slip_false_flags']} |")
-head = ("| sweep | K | succeeds | integer ok % | ambiguous % | err 60° | bound (rx noise) | bound (+osc) | worst err | worst target ° "
-        "| CDOP there | bound (+osc) there | max err/rx bound | max err/(+osc) bound | slips true/detected/false |\n" + "|---" * 15 + "|")
+"""Writes results/wp3/stage1.md from results/wp3/quick.json (and the superseded run, for comparison).
+All numbers come from those files."""
+import json, numpy as np
+
+d = json.load(open("results/wp3/quick.json")); old = json.load(open("results/wp3/stage1_5050model.json"))
+crit = d["config"]["criteria"]; rows = d["cases"]
+by = {(r["name"], r["K"]): r for r in rows}
+oby = {(r["name"], r["K"]): r for r in old["cases"]}
+i60 = lambda r: r["target_rel_deg"].index(60) if r["case"]["D"] == 2 else 0
+num = lambda v, p=2: "n/a" if v is None or not np.isfinite(v) else f"{v:.{p}f}"
+at = lambda r, k: None if r.get(k) is None else r[k][i60(r)]
+def worst_ratio(r):
+    return None if r["crb_full_deg"] is None else float(np.max(np.array(r["heldout_rms_deg"]) / np.array(r["crb_full_deg"])))
+def ok(r):
+    return r["integer_success"] >= crit["integer_success"] and r["ambiguous_fraction"] <= crit["ambiguous_fraction"]
+
+def headline():
+    out = ["| K | succeeds | old model err | err | bound +osc (G1) | err / bound | worst-target err / bound | bound rx only | raw full-model bound |", "|---" * 9 + "|"]
+    for K in range(3, 10):
+        r, o = by["nominal_pluto", K], oby["nominal_1e-9", K]
+        e, b = at(r, "heldout_rms_deg"), at(r, "crb_full_deg")
+        out.append(f"| {K} | {'yes' if ok(r) else 'NO'} | {num(at(o, 'heldout_rms_deg'))} | {num(e)} | {num(b, 3)} | {num(None if b is None else e / b)} "
+                   f"| {num(worst_ratio(r))} | {num(at(r, 'crb_awgn_deg'), 3)} | {num(at(r, 'crb_raw_deg'), 3)} |")
+    return "\n".join(out)
+
+def table():
+    out = ["| sweep | K | succeeds | integer ok % | ambiguous % | err 60° | bound +osc | err/bound | worst err | worst err/bound | timing err m (median) | truth in box % |", "|---" * 12 + "|"]
+    for r in rows:
+        e, b = at(r, "heldout_rms_deg"), at(r, "crb_full_deg")
+        out.append(f"| {r['name']} | {r['K']} | {'yes' if ok(r) else 'NO'} | {r['integer_success']*100:.1f} | {r['ambiguous_fraction']*100:.1f} | {num(e)} "
+                   f"| {num(b, 3)} | {num(None if b is None else e / b, 1)} | {num(max(r['heldout_rms_deg']))} | {num(worst_ratio(r), 1)} "
+                   f"| {num(r['timing_error_m_median_p90'][0])} | {r['truth_inside_timing_box']*100:.0f} |")
+    return "\n".join(out)
+
+g1 = {n: max(worst_ratio(by[n, K]) for K in range(5, 10)) for n in ("nominal_pluto", "stress_minus80", "awgn_only")}
+per_target = "".join(f"\n### nominal_pluto, K = {K}\n\n| target ° | CDOP | err ° | bound +osc ° |\n|---|---|---|---|\n" + "\n".join(
+    f"| {a} | {by['nominal_pluto', K]['cdop'][n]:.2f} | {by['nominal_pluto', K]['heldout_rms_deg'][n]:.3f} | {by['nominal_pluto', K]['crb_full_deg'][n]:.3f} |"
+    for n, a in enumerate(by["nominal_pluto", K]["target_rel_deg"])) for K in range(5, 10))
+slips = sum(r["slips_true"] for r in rows), sum(r["slip_false_flags"] for r in rows)
 total = d["wall_s_total_cases"]; scale = d["config"]["modes"]["full"]["runs"] / d["config"]["modes"]["quick"]["runs"]
 mot = "; ".join(f"{k} path {v['path_wavelengths']:.1f} λ, displacement {v['span_wavelengths']:.1f} λ" for k, v in d["motion"].items())
-per_target = []
-for r in rows:
-    if r["name"] in ("nominal_1e-9", "sector_120", "sector_180") and r["K"] >= 5:
-        per_target.append(f"\n### {r['name']}, K = {r['K']}\n\n| target ° | CDOP | err RMS ° | bound (+osc) ° |\n|---|---|---|---|\n" + "\n".join(
-            f"| {a} | {r['cdop'][n]:.2f} | {r['heldout_rms_deg'][n]:.2f} | {r['crb_full_deg'][n]:.2f} |" for n, a in enumerate(r["target_rel_deg"])))
-open("results/wp3/stage1.md", "w", encoding="utf-8").write(f"""# WP3 stage 1 (SIMULATION, reduced Monte Carlo)
+open("results/wp3/stage1.md", "w", encoding="utf-8").write(f"""# WP3 stage 1, second pass (SIMULATION, reduced Monte Carlo)
 
 {d['config']['modes']['quick']['runs']} runs per case, seed base {d['config']['seed']}, config `config/wp3.yaml`. Generated by `tools/summarise_wp3.py`.
+**All errors and bounds are RMS degrees of predicted carrier phase** for the held-out target (not direction angle).
 
-Motion over the 2 s record: {mot}.
+**Gate G1:** error ≤ {crit['g1_factor']:g} × the oscillator-inclusive bound, K ≥ 5, no multipath. The bound was chosen by the user **after seeing the first stage-1 results**, as I had suggested. The receiver-only bound is context: it describes perfect oscillators.
 
-"Succeeds": integer success ≥ {crit['integer_success']*100:.0f}% and ambiguous ≤ {crit['ambiguous_fraction']*100:.0f}% (fixed before running). Errors and bounds are RMS in degrees. 3D rows use random target 0 in the "60°" column.
+Motion over the 2 s record at 915 MHz, unscaled: {mot}.
 
-{head}
-{chr(10).join(line(r) for r in rows)}
+## Headline (rotary arm, switched transmitter, far field, no multipath, 60° target)
+
+Oscillators: fit to the published Pluto L(f) (`docs/precision.md`). "Old model" is the superseded 50/50 white/random-walk FM, ADEV 1e-9 run (`stage1_5050model.md`).
+
+{headline()}
+
+Largest error/bound over all targets, K = 5 to 9: nominal {g1['nominal_pluto']:.2f}, −80 dBc/Hz stress {g1['stress_minus80']:.2f}, receiver noise only {g1['awgn_only']:.2f}. This is a preview at {d['config']['modes']['quick']['runs']} runs, not the gate.
+
+## All cases
+
+"Succeeds": integer success ≥ {crit['integer_success']*100:.0f}% and ambiguous ≤ {crit['ambiguous_fraction']*100:.0f}% (fixed before running). 3D rows use random target 0. For `window_50` the bound assumes the full record.
+
+{table()}
+
+Cycle slips over all {len(rows)} cases: {slips[0]} true, {slips[1]} false flags.
 
 ## Per-target transfer
-{''.join(per_target)}
+{per_target}
 
-## Timing
+## Run time
 
-Case compute time, all {len(rows)} cases: {total:.0f} s. Full length ({d['config']['modes']['full']['runs']} runs, {scale:.0f}x): about {total*scale/60:.0f} minutes if time scales linearly. This is an extrapolation; memory at that size is untested.
+Case compute time, {len(rows)} cases: {total:.0f} s. Full length ({d['config']['modes']['full']['runs']} runs, {scale:.0f}x): about {total*scale/60:.0f} minutes **if** time scales linearly. Extrapolation; memory at that size is untested.
 """)
-print("total case s", round(total), "full est min", round(total * scale / 60), "cases", len(rows))
+print("g1 preview", {k: round(v, 2) for k, v in g1.items()}, "| total s", round(total), "full est min", round(total * scale / 60), "| slips", slips)

@@ -151,9 +151,10 @@ def wp3(mode, cfg):
             print(f"{sw['name']:17s} K{K} int {r['integer_success']:.3f} amb {r['ambiguous_fraction']:.3f} "
                   f"| 60deg err {r['heldout_rms_deg'][i]:7.2f} crbA {at('crb_awgn_deg', i):6.3f} crbF {at('crb_full_deg', i):6.3f} "
                   f"| worst {r['heldout_rms_deg'][j]:7.2f} @{r['target_rel_deg'][j]:4d} cdop {at('cdop', j):5.2f} crbF {at('crb_full_deg', j):6.2f} "
+                  f"| raw {at('crb_raw_deg', i):6.3f} box {r['truth_inside_timing_box']:.2f} "
                   f"| slips {r['slips_true']} det {r['slips_detected']} false {r['slip_false_flags']} | {r['wall_s']:.1f}s", flush=True)
     fig, ax = plt.subplots(1, 3, figsize=(13, 3.6))
-    for name, col in [("awgn_only", "C0"), ("better_ref_1e-10", "C1"), ("nominal_1e-9", "C3"), ("mp_20dB", "C4")]:
+    for name, col in [("awgn_only", "C0"), ("nominal_pluto", "C3"), ("stress_minus80", "C1"), ("mp_20dB_tape", "C4")]:
         rr = [r for r in rows if r["name"] == name]
         K = [r["K"] for r in rr]
         ax[0].plot(K, [r["integer_success"] * (1 - r["ambiguous_fraction"]) for r in rr], "o-", color=col, label=name)

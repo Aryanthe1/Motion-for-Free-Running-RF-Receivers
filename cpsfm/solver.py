@@ -6,8 +6,7 @@ normalisation (tests/test_wp3.py enforces both). Units: baselines in metres, y =
 """
 import numpy as np, backend as B
 
-C, FC = 3e8, 915e6
-KAPPA = 2 * np.pi * FC / C
+C = 3e8
 
 def wrap(a):
     return (a + np.pi) % (2 * np.pi) - np.pi
@@ -112,18 +111,19 @@ def baselines(U, y):
     V = _V(U); Vp = xp.linalg.pinv(V) if V.ndim == 2 else xp.linalg.solve(V.swapaxes(1, 2) @ V + 1e-12 * xp.eye(V.shape[2]), V.swapaxes(1, 2))
     return (y @ Vp.swapaxes(1, 2))[..., 1:]
 
-def start_baseline(U, beta, dd, tdd, prior, tape_len=None, half=0.3, tape_tol=0.05):
+def start_baseline(U, beta, dd, tdd, fc, prior, tape_len=None, half=0.3, tape_tol=0.05):
     """Search the mean baseline. prior="timing": box about the delay-based estimate.
     prior="tape": annulus on the START separation |b(0)| measured with a tape (a scalar, no direction)."""
     xp = B.xp; R, K, D = U.shape
+    KAPPA = 2 * np.pi * fc / C
     W = U[:, 1:] - U[:, :1]                              # (R,K-1,D)
     z = xp.angle(xp.exp(1j * (dd - KAPPA * beta @ W.swapaxes(1, 2))).mean(1))        # (R,K-1)
     zt = (-C * tdd - beta @ W.swapaxes(1, 2)).mean(1)
     Wt = W.swapaxes(1, 2)
     b_timing = xp.linalg.solve(Wt @ W + 1e-9 * xp.eye(D), Wt @ zt[..., None])[..., 0]
-    step = (C / FC) / (40 if D == 2 else 16)
+    step = (C / fc) / (40 if D == 2 else 16)
     if prior == "timing":
-        h = half if D == 2 else min(half, 0.2); centre = b_timing
+        h = half if D == 2 else min(half, 0.2); centre = b_timing        # half-width of the timing box
     else:
         h = float(tape_len.max()) + tape_tol; centre = xp.zeros((R, D))
     ax = xp.arange(-h, h + step / 2, step)
@@ -140,9 +140,9 @@ def start_baseline(U, beta, dd, tdd, prior, tape_len=None, half=0.3, tape_tol=0.
         best[s:e] = pts[xp.arange(e - s), xp.argmin(cost, 1)]
     return best, b_timing
 
-def solve(obs, seed, prior="timing", tape_len=None, starts=40, iters=80, window=None):
+def solve(obs, seed, prior="timing", tape_len=None, starts=40, iters=80, window=None, half=0.3):
     """Full chain. window=None uses the whole record; otherwise independent consecutive windows."""
-    xp = B.xp; D = obs["D"]
+    xp = B.xp; D = obs["D"]; fc = obs["fc_Hz"]; KAPPA = 2 * np.pi * fc / C
     dd, tdd = double_differences(obs)
     dd, tdd, flags = unwrap_and_align(dd, tdd, obs)
     N = dd.shape[1]; window = window or N
@@ -152,7 +152,7 @@ def solve(obs, seed, prior="timing", tape_len=None, starts=40, iters=80, window=
         y = _y(d / KAPPA)
         U, amb = solve_directions(y, D, starts, iters, seed)
         beta = baselines(U, y - y.mean(1, keepdims=True))
-        b0, bt = start_baseline(U, beta, d, t, prior, tape_len)
+        b0, bt = start_baseline(U, beta, d, t, fc, prior, tape_len, half)
         W = U[:, 1:] - U[:, :1]
         pred = KAPPA * (b0[:, None] + beta) @ W.swapaxes(1, 2)
         ints = xp.round(xp.median((pred - d) / (2 * np.pi), axis=1))                  # (R,K-1)
