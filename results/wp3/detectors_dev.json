@@ -1,0 +1,58 @@
+{
+ "SIMULATION": true,
+ "development_set": "random trajectory K=9, seeds 109+1000j, j=0..4",
+ "runs": 2000,
+ "failures": 34,
+ "kinds": {
+  "wrong_integers_flagged": 18,
+  "wrong_integers_unflagged": 8,
+  "wrong_directions_flagged": 4,
+  "wrong_directions_silent": 4
+ },
+ "caught": {
+  "flag": 22,
+  "prescreen": 14,
+  "whiteness": 34,
+  "prescreen_or_whiteness": 34,
+  "any": 34
+ },
+ "false_alarms": {
+  "flag": 1,
+  "prescreen": 21,
+  "whiteness": 0,
+  "prescreen_or_whiteness": 21,
+  "any": 21
+ },
+ "caught_by_kind": {
+  "flag": {
+   "wrong_integers_flagged": 18,
+   "wrong_integers_unflagged": 0,
+   "wrong_directions_flagged": 4,
+   "wrong_directions_silent": 0
+  },
+  "prescreen": {
+   "wrong_integers_flagged": 4,
+   "wrong_integers_unflagged": 3,
+   "wrong_directions_flagged": 3,
+   "wrong_directions_silent": 4
+  },
+  "whiteness": {
+   "wrong_integers_flagged": 18,
+   "wrong_integers_unflagged": 8,
+   "wrong_directions_flagged": 4,
+   "wrong_directions_silent": 4
+  },
+  "prescreen_or_whiteness": {
+   "wrong_integers_flagged": 18,
+   "wrong_integers_unflagged": 8,
+   "wrong_directions_flagged": 4,
+   "wrong_directions_silent": 4
+  },
+  "any": {
+   "wrong_integers_flagged": 18,
+   "wrong_integers_unflagged": 8,
+   "wrong_directions_flagged": 4,
+   "wrong_directions_silent": 4
+  }
+ }
+}

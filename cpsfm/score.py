@@ -47,7 +47,7 @@ def score(est, truth, half=0.3):
     d = np.rad2deg(err)
     good = int_ok & ~amb
     t_err = np.concatenate(t_err); t_in = np.concatenate(t_in)
-    return {"_good": good, "_amb": amb, "_run_ms": (d**2).mean(1), "timing_error_m_median_p90": [float(np.median(t_err)), float(np.percentile(t_err, 90))],
+    return {"_good": good, "_intok": int_ok, "_amb": amb, "_run_ms": (d**2).mean(1), "timing_error_m_median_p90": [float(np.median(t_err)), float(np.percentile(t_err, 90))],
             "truth_inside_timing_box": float(t_in.mean()), "runs": R, "integer_success": float(int_ok.mean()), "ambiguous_fraction": float(amb.mean()),
             "heldout_rms_deg": np.sqrt((d**2).mean((0, 1))).tolist(),
             "heldout_median_abs_deg": np.median(np.abs(d), axis=(0, 1)).tolist(),

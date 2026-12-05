@@ -1,0 +1,12 @@
+{
+ "SIMULATION": true,
+ "snr_db_in_occupied_band": 20,
+ "20MHz": {
+  "delay_sd_ns": 0.06119070969327844,
+  "crb_ns": 0.061636592239511456
+ },
+ "4MHz": {
+  "delay_sd_ns": 0.7062057372918414,
+  "crb_ns": 0.7062662253063161
+ }
+}

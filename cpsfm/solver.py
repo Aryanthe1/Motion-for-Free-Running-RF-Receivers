@@ -8,6 +8,12 @@ import numpy as np, backend as B
 
 C = 3e8
 
+# Failure detectors. Both use observables only. Neither changes any solver decision.
+# FROZEN before stage 2. Chosen on the 2000-run development set (random trajectory, K = 9, seeds 109 + 1000j,
+# j = 0..4). DO NOT RE-TUNE. Stage 2 is their held-out test: if they do worse there, that is the result.
+WHITENESS_MAX = 1.5         # after the solve: flag if the residual whiteness ratio exceeds this
+PRESCREEN_ASPECT = 0.05     # before the solve: flag if the double-difference aspect ratio is below this
+
 def wrap(a):
     return (a + np.pi) % (2 * np.pi) - np.pi
 
@@ -54,6 +60,15 @@ def unwrap_and_align(dd, tdd, obs):
             return v - frac[None, None] * d
         u, tdd = align(u), align(tdd)
     return u, tdd, flags
+
+def conditioning(dd, D):
+    """A PRIORI, from the unwrapped double differences alone (nothing solved). dd (R,N,K-1).
+    Returns the aspect ratio s_D / s_1 of the mean-removed data and its effective rank exp(entropy of s^2).
+    In 2D the two are monotone functions of each other up to the noise singular values."""
+    xp = B.xp
+    s = xp.linalg.svd(dd - dd.mean(1, keepdims=True), compute_uv=False)
+    p = s**2 / (s**2).sum(1, keepdims=True)
+    return s[:, min(D, s.shape[1]) - 1] / s[:, 0], xp.exp(-(p * xp.log(p + 1e-30)).sum(1))
 
 def _y(dd_m):
     return B.xp.concatenate([B.xp.zeros(dd_m.shape[:2] + (1,)), dd_m], 2)            # (R,N,K)
@@ -155,6 +170,7 @@ def solve(obs, seed, prior="timing", tape_len=None, starts=40, iters=80, window=
     out = []
     for s in range(0, N, window):
         d, t = dd[:, s:s + window], tdd[:, s:s + window]
+        aspect, effrank = conditioning(d, D)             # before any solving
         y = _y(d / KAPPA)
         U, amb, support = solve_directions(y, D, starts, iters, seed)
         beta = baselines(U, y - y.mean(1, keepdims=True))
@@ -171,6 +187,6 @@ def solve(obs, seed, prior="timing", tape_len=None, starts=40, iters=80, window=
         V = _V(Ur)
         res = ya - (ya @ xp.linalg.solve(V.swapaxes(1, 2) @ V + 1e-12 * xp.eye(D + 1), V.swapaxes(1, 2)).swapaxes(1, 2)) @ V.swapaxes(1, 2)
         white = (res**2).mean((1, 2)) / (xp.diff(res, axis=1)**2).mean((1, 2)) * 2
-        out.append({"U": Ur, "b": b, "ints": ints, "amb": amb, "support": support, "residual_ratio": white,
+        out.append({"U": Ur, "b": b, "ints": ints, "amb": amb, "support": support, "residual_ratio": white, "aspect": aspect, "effrank": effrank,
                     "start": s, "b_timing": bt, "b_search": b0})
     return {"windows": out, "dd": dd, "flags": flags}

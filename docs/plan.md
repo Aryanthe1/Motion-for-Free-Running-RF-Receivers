@@ -63,7 +63,15 @@ Nothing here is measured on hardware.
 
 So roughly $100 to $350 for the switch board.
 
-**Capture (open issue).** The slot-timing correction needs each receiver to know when every burst arrived on one continuous sample count (or hardware timestamps). The simulation uses 40 MS/s and 20 MHz bandwidth. Published figures for continuous, drop-free streaming from a Pluto over USB 2.0 are about 4 to 6 MS/s (<https://wiki.gnuradio.org/index.php/PlutoSDR_Source>, <https://pysdr.org/content/pluto.html>). Simulated at 4 MHz bandwidth: error 0.29° (K = 5) and 0.21° (K = 9), on the bound, with the timing correction still effective (`results/wp3/mismatch.json`; the simulator still samples at 40 MS/s). Hardware timestamping on the Pluto was not investigated.
+**Capture at 40 MS/s (from documentation; nothing tried on hardware).**
+- *What is needed:* on each receiver, one contiguous sample count across the K + 2 slots of an epoch (1.1 ms at K = 9); the same epochs on both receivers; no missing epochs. The solver frees the receiver phase every epoch and uses arrival times only relative to the epoch's first burst, so no phase or timing continuity is needed between epochs.
+- *Average rate:* 10 bursts × 2048 samples per 10 ms is about 2 MS/s. That would fit USB only if the Pluto kept the bursts and dropped the rest; no such gating was found for stock firmware.
+- *Stock firmware:* PySDR states "you can capture contiguous bursts up to around 10M samples long at a time" (<https://pysdr.org/content/pluto.html>), which is 0.25 s at 40 MS/s. The record is 2 s (80M samples). **Not enough.** Repeated short buffers do not help: two free-running receivers' windows do not coincide, and the gaps leave the motion unsampled.
+- *Maia SDR firmware (third party):* "IQ recording in SigMF format, at up to 61.44 Msps and with a 400 MiB maximum data size (limit given by the Pluto RAM size)" (<https://maia-sdr.org/>). The 2 s record is 305 MiB at 4 bytes per sample, so **it fits** (2.6 s available).
+- *Without a shared trigger (proposed, untested):* start both recordings from the host with less than 0.6 s between them; the transmitter marks the first epoch so the two records are aligned by content; each burst is detected individually (sample clocks 50 ppm apart drift 100 µs over 2 s).
+- **Answer: possible on paper with Maia SDR, not with stock firmware.** The simulated design stays at 20 MHz bandwidth.
+- **Fallback, 4 MHz bandwidth** (continuous streaming; published limit about 4 to 6 MS/s, <https://wiki.gnuradio.org/index.php/PlutoSDR_Source>): burst delay precision is 0.71 ns (0.06 ns at 20 MHz; `results/wp3/timing_precision.json`) against about 5 ns needed, and the timing correction works there (`results/wp3/mismatch.json`). Stage 2 includes a 4 MHz case. Occupying 4 MHz needs at least 4 MS/s with no guard band; two Plutos may need separate USB controllers.
+- Hardware timestamping on the Pluto was not investigated.
 
 ## Vivado
 

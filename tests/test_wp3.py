@@ -76,3 +76,22 @@ def test_arrival_times_remove_slot_skew():
     with_ = score.score(solver.solve(obs, 1), truth)["heldout_rms_deg"][0]
     without = score.score(solver.solve(obs, 1, use_arrival=False), truth)["heldout_rms_deg"][0]
     assert with_ < 0.2 and without > 5 * with_, (with_, without)
+
+def test_detector_thresholds_are_frozen():
+    # chosen on the 2000-run development set; changing them would invalidate stage 2 as their held-out test
+    assert solver.WHITENESS_MAX == 1.5 and solver.PRESCREEN_ASPECT == 0.05
+    assert CFG["modes"]["full"]["seed"] == 5000
+
+def test_prescreen_flags_one_dimensional_motion():
+    g = np.random.default_rng(0)
+    a = g.standard_normal((1, 200, 2)); a[..., 1] *= 0.01
+    flat = B.xp.asarray(a @ g.standard_normal((1, 2, 8)))
+    asp, er = solver.conditioning(flat, 2)
+    assert float(asp[0]) < solver.PRESCREEN_ASPECT and float(er[0]) < 1.02
+
+def test_detector_counts():
+    t = lambda *a: np.array(a, bool)
+    d = wp3.detector_counts(t(1, 0, 1, 1), t(0, 1, 0, 0), np.array([1.0, 1.0, 9.0, 1.0]),
+                            np.array([1.0, 1.0, 3.0, 2.0]), np.array([0.5, 0.01, 0.5, 0.5]))
+    assert d["failures"] == 2 and d["caught"]["any"] == 2 and d["caught"]["whiteness"] == 1 and d["false_alarms"]["any"] == 1
+    assert d["kinds"]["wrong_directions_silent"] == 1 and d["kinds"]["wrong_integers_flagged"] == 1

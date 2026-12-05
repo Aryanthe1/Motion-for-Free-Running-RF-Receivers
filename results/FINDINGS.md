@@ -192,21 +192,21 @@ Fraction of 2000 random geometries per case with full Fisher rank (tolerance 1e-
 **The near-field counts 4 (2D) and 5 (3D) hold by rank, but are useless in practice.** The usable minimum is **5 (2D) and 9 (3D), the same as far field.** Below that, identifiability rests on curvature alone, which is a second-order effect at lab scale. Same pattern as the C2b qualification: weakly informative, not impossible, not usable. The user's premise that near field needs no more emitters than far field holds; it does not need fewer.
 - Both-receivers-moving counts (6 and 8) were checked by rank only, not by bound.
 
-### (c) Lab geometry: held-out error against the near-field bound
+### (c) Lab geometry: truth-started fit against the near-field bound
 1 m rotary arm, emitters at 3–15 m (K = 5: 4.2–14.9 m; K = 9: 4.8–13.1 m), target at 8 m, 400 runs, the full IQ generator and the existing processing to double differences.
-- **Oracle estimator:** weighted Levenberg–Marquardt started within 5 cm of the truth, integers given. It shows whether the bound can be reached. It is **not** the solver: it has no initialisation, integer search or ambiguity check.
+- **Truth-started estimator:** weighted Levenberg–Marquardt started within 5 cm of the truth, integers given. It shows whether the bound can be reached. It is **not** the solver: it has no initialisation, integer search or ambiguity check.
 - Integer success is therefore given, not tested, and the error given success equals the error over all runs.
 
-| carrier | K | converged | 60° error | near-field bound | worst target err / bound | far-field bound | range error / bound (RMS) | far-field solver, stage 1 (success; given success) |
+| carrier | K | converged | 60° error (truth-started) | near-field bound | worst target err / bound | far-field bound | range error / bound (RMS) | far-field solver, stage 1 (success; given success) |
 |---|---|---|---|---|---|---|---|---|
 | 433 MHz | 5 | 100% | 0.323° | 0.333° | 0.99 | 0.130° | 0.29 / 0.29 m | 100%; 8.26° |
 | 433 MHz | 9 | 100% | 0.177° | 0.188° | 0.95 | 0.093° | 0.14 / 0.14 m | 100%; 12.2° |
 | 915 MHz | 5 | 100% | 0.338° | 0.342° | 1.00 | 0.134° | 0.14 / 0.14 m | 41.7%; 17.5° |
 | 915 MHz | 9 | 100% | 0.193° | 0.194° | 1.00 | 0.096° | 0.07 / 0.07 m | 100%; 25.7° |
 
-- **The near-field bound is reached locally** at K = 5 and 9, both carriers, every target. Emitter range errors equal their bound.
-- **K = 4 (not in the table):** bound about 300°. The oracle fit's 5–9° only reflects the 5 cm start, not the data.
-- Against the far-field solver on the same scenario, the near-field model removes a 25–75× error excess.
+- **The near-field bound is reached locally, from a truth start,** at K = 5 and 9, both carriers, every target. Emitter range errors equal their bound.
+- **K = 4 (not in the table):** bound about 300°. The truth-started fit's 5–9° only reflects the 5 cm start, not the data.
+- Against the far-field solver on the same scenario, the truth-started near-field fit removes a 25–75× error excess.
 
 ### Verdict on item 1
 - (a) **Holds with a cost.** Range is 7–30× worse determined than cross-range at 3–15 m, and transfer costs 2–2.6× the far-field bound (3.7× in 3D).
@@ -277,7 +277,7 @@ The solver now uses each burst's measured arrival time (estimator fine delay plu
 | jitter 5 µs RMS | 66%, 20.3° | 100%, 0.136° | 61%, 11.7° | 100%, 0.095° |
 
 (Success; error given success.) **The penalty is gone, so measured arrival times are a design requirement, not a risk.**
-- Assumed: continuous sample-counted capture and perfect burst detection. See the capture issue in `docs/plan.md`.
+- Assumed: a contiguous sample count within each epoch and perfect burst detection. Capture at 40 MS/s is possible on paper with third-party Pluto firmware (Maia SDR), not with stock firmware; 4 MHz is the fallback (`docs/plan.md`).
 - Tested up to 5 µs only. The generator samples oscillator phase noise at the nominal burst times.
 - With nominal times, 58–98% of runs in the skew and jitter cases were silent failures.
 
@@ -311,13 +311,35 @@ So the hypothesis holds: degenerate motion is the precondition. The mechanism is
 ### FDMA (left as is, user's decision)
 Cause: the solver corrects the receivers' clock offset with an independent degree-7 fit of each emitter's delay (8K numbers where the clock has 2). The resulting error is **3.0 × (K = 5) and 5.5 × (K = 9)** the bound at the 60° target, above the 2 × gate. Reopened only if slot timing proves unfixable; item above says it is fixable in simulation.
 
+### Detectors frozen before stage 2
+Both are in `cpsfm/solver.py`, use observables only, change no decision, and are **not to be re-tuned**. Both thresholds were chosen on the 2000-run development set, so stage 2 (new seed base 5000) is their held-out test.
+
+| detector | when | rule |
+|---|---|---|
+| pre-screen | before solving | aspect ratio of the double differences < 0.05 |
+| residual whiteness | after solving | ratio > 1.5 |
+| ambiguity flag (existing) | after solving | unchanged |
+
+Effective rank adds nothing to the aspect ratio in 2D (one is a monotone function of the other). The pre-screen sees the data, so it mixes the motion with the emitter layout.
+
+**Development set** (not held out; `results/wp3/detectors_dev.json`). Failure = wrong integers, or worst-target error above 5 × the run's bound, flagged or not: 34 of 2000 runs (18 wrong integers flagged, 8 unflagged, 4 wrong directions flagged, 4 silent).
+
+| detectors | failures caught | false alarms (1966 good runs) |
+|---|---|---|
+| ambiguity flag | 22 / 34 | 1 |
+| pre-screen | 14 / 34 | 21 (1.1%) |
+| residual whiteness | 34 / 34 | 0 |
+| any of the three | 34 / 34 | 21 (1.1%) |
+
+The pre-screen's value is that it needs no solve: it can reject a record while it can still be taken again. On these data it catches nothing that whiteness misses.
+
 ## Gate G1 definition for stage 2 (fixed before the run, approved by the user)
 For K ≥ 5, no multipath, oscillator-inclusive bound:
 1. error given success ≤ 2 × bound at the worst target;
 2. success (integers right and not flagged) ≥ 99%;
 3. silent-failure rate < 1%, reported either way.
 
-**Silent failure:** a successful run whose RMS error exceeds **5 ×** that run's own bound at any target. Rates at 3 × and 10 × are reported too. The factor 5 was chosen after seeing the stage-1 random case (where runs at 2.5–3 × were ordinary tail), and before stage 2. Residual detector threshold: 1.5.
+**Silent failure:** a successful run whose RMS error exceeds **5 ×** that run's own bound at any target. Rates at 3 × and 10 × are reported too. The factor 5 was chosen after seeing the stage-1 random case (where runs at 2.5–3 × were ordinary tail), and before stage 2. The headline verdict is the rotary-arm, switched-transmitter, far-field case without multipath (`nominal_pluto`), K = 5 to 9; the same three conditions are also reported for every other case with K ≥ 5 and no multipath.
 
 ### Changes made after the first pass (no solver setting was tuned)
 Replaced the oscillator model; made carrier, aperture scale and timing-box half-width configurable; added the raw-data bound and the far-field study. The only solver change exposes the carrier and the box half-width. The first-pass results are kept in `results/wp3/stage1_5050model.*`.
@@ -349,4 +371,4 @@ Second review round: no solver change. Added the clock offset to the FDMA bound,
 13. Motion changes by less than half a cycle of double-difference phase per epoch (needed for unwrapping).
 14. Burst emission times are exactly nominal, except in the mismatch cases.
 15. FDMA bound: the receivers' clock offset is exactly offset plus rate, and delay and phase errors of a burst are uncorrelated.
-16. Near-field check: the generator and the near-field bound and oracle fit share the exact-range model, receiver 1 static at the origin, and the per-epoch noise covariance (`score.noise_model`).
+16. Near-field check: the generator and the near-field bound and truth-started fit share the exact-range model, receiver 1 static at the origin, and the per-epoch noise covariance (`score.noise_model`).

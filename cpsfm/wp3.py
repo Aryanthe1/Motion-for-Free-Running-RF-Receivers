@@ -8,6 +8,21 @@ def targets(c):
 
 SILENT = 5.0       # a "successful" run is a SILENT FAILURE if its RMS error exceeds this x its own bound at any target
 
+def detector_counts(int_ok, amb, excess, white, aspect):
+    """Counts of failures and of what the no-truth detectors catch. A FAILURE is judged against truth: wrong
+    integers, or worst-target RMS above SILENT x the run's own bound. The detectors see none of that."""
+    wrong_dir = excess > SILENT
+    fail = ~int_ok | wrong_dir
+    det = {"flag": amb, "prescreen": aspect < solver.PRESCREEN_ASPECT, "whiteness": white > solver.WHITENESS_MAX}
+    det["prescreen_or_whiteness"] = det["prescreen"] | det["whiteness"]
+    det["any"] = det["prescreen_or_whiteness"] | det["flag"]
+    kinds = {"wrong_integers_flagged": ~int_ok & amb, "wrong_integers_unflagged": ~int_ok & ~amb,
+             "wrong_directions_flagged": int_ok & amb & wrong_dir, "wrong_directions_silent": int_ok & ~amb & wrong_dir}
+    n = lambda a: int(a.sum())
+    return {"runs": len(fail), "failures": n(fail), "kinds": {k: n(v) for k, v in kinds.items()},
+            "caught": {k: n(v & fail) for k, v in det.items()}, "false_alarms": {k: n(v & ~fail) for k, v in det.items()},
+            "caught_by_kind": {k: {j: n(det[k] & kinds[j]) for j in kinds} for k in det}}
+
 def run_case(c, K, seed):
     t0 = time.time()
     rel = targets(c)
@@ -22,12 +37,12 @@ def run_case(c, K, seed):
                        use_arrival=c.get("use_arrival", True))
     res = score.score(est, truth, c["timing_half_m"])
     good, run_ms = res.pop("_good"), res.pop("_run_ms")  # (R,), (R,T) mean square error per run, deg^2
-    amb = res.pop("_amb")
+    amb, int_ok = res.pop("_amb"), res.pop("_intok")
     res["success"] = float(good.mean())                  # integers correct and not flagged
     res["unflagged_integer_failures"] = float((~good & ~amb).mean())     # nothing would tell you in hardware
     ok_prior = [float(np.median(np.linalg.norm(B.asnumpy(w["b"].mean(1)) - B.asnumpy(w["b_timing"]), axis=1))) for w in est["windows"]]
     ok_mask = good
-    res["silent"] = None
+    res["silent"] = res["detectors"] = None
     for key, wander in (("crb_awgn_deg", False), ("crb_full_deg", True)):
         runs = range(c["runs"]) if c["traj"] == "random" else [0]
         vals = [score.crb(c, truth, wander, r) for r in runs]; sig = vals[0][1]
@@ -40,14 +55,13 @@ def run_case(c, K, seed):
                     per_run[r_] = v
             excess = np.nan_to_num(np.sqrt(run_ms) / per_run, nan=np.inf).max(1)         # worst target, per run
             res["silent"] = {f"{f:g}x": float((good & (excess > f)).mean()) for f in (3.0, SILENT, 10.0)}
-            if "residual_ratio" in est["windows"][0]:
-                rr = np.max([B.asnumpy(w["residual_ratio"]) for w in est["windows"]], axis=0)
-                sup = np.min([B.asnumpy(w["support"]) for w in est["windows"]], axis=0)
-                bad = good & (excess > SILENT)
-                res["detectors"] = {"residual_ratio_median": float(np.median(rr)),
-                    "residual_ratio_over_1.5": float((rr > 1.5).mean()), "silent_caught_by_residual": float((bad & (rr > 1.5)).sum() / max(bad.sum(), 1)),
-                    "support_below_3": float((sup < 3).mean()), "silent_caught_by_support": float((bad & (sup < 3)).sum() / max(bad.sum(), 1)),
-                    "silent_runs": int(bad.sum())}
+            w = est["windows"]
+            white = np.max([B.asnumpy(x["residual_ratio"]) for x in w], axis=0)
+            aspect = np.min([B.asnumpy(x["aspect"]) for x in w], axis=0)
+            res["detectors"] = detector_counts(int_ok, amb, excess, white, aspect)
+            res["detectors"]["residual_ratio_median"] = float(np.median(white))
+            res["detectors"]["aspect_median"] = float(np.median(aspect))
+            res["detectors"]["effrank_median"] = float(np.median(np.min([B.asnumpy(x["effrank"]) for x in w], axis=0)))
         if key == "crb_full_deg":
             res["crb_full_ok_deg"] = res[key]            # bound over the successful runs' own geometries
             if c["traj"] == "random":

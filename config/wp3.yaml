@@ -21,12 +21,15 @@ base:
   window: null
 modes:
   quick: {runs: 400}
-  full:  {runs: 4000}
+  full:  {runs: 4000, seed: 5000}     # new seed base: the detector thresholds were chosen on seeds 109..4109
 seed: 100
 # pass criteria, fixed before running: a K "succeeds" if integer success >= 0.99 and ambiguous fraction <= 0.01
 # G1 (chosen by the user after seeing stage 1): error <= 2x the oscillator-inclusive bound for K >= 5, no multipath
 # lab configuration "workable": succeeds AND 60 deg error <= 2x the oscillator-inclusive (far-field) bound, K = 5 and 9
-criteria: {integer_success: 0.99, ambiguous_fraction: 0.01, g1_factor: 2.0}
+# G1 for stage 2 (approved by the user, fixed before the run). Headline gate: nominal_pluto, K = 5..9.
+#   error given success <= g1_factor x bound at the worst target, AND success >= success_min
+#   (integers right and not flagged), AND silent-failure rate < silent_max.
+criteria: {integer_success: 0.99, ambiguous_fraction: 0.01, g1_factor: 2.0, success_min: 0.99, silent_max: 0.01}
 sweeps:
   - {name: nominal_pluto,   K: [3,4,5,6,7,8,9]}
   # 1 kHz level raised to the user's stated worst case, -80 dBc/Hz at 915 MHz (fit gives -101.9)
@@ -49,6 +52,7 @@ sweeps:
   - {name: sector_180,      K: [5,9], sector_deg: 180}
   - {name: tape_prior,      K: [5,9], prior: tape}
   - {name: window_50,       K: [5,9], window: 50}
+  - {name: bw_4MHz,         K: [5,9], bw_Hz: 4.0e+6}      # fallback if capture cannot run at 40 MS/s
   - {name: smoke_3d,        K: [9], D: 3}
   - {name: smoke_3d_awgn,   K: [9], D: 3, noise: null}
   # lab range with the far-field solver

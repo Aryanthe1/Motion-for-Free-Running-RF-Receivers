@@ -137,13 +137,14 @@ def wp3(mode, cfg):
     from cpsfm import wp3 as W, sim
     runs = cfg["modes"][mode]["runs"]; os.makedirs("results/wp3", exist_ok=True)
     ck = f"results/wp3/{mode}_cases.jsonl"; t0 = time.time(); rows = []
+    base_seed = cfg["modes"][mode].get("seed", cfg["seed"])
     motion = {k: sim.motion_check(k) for k in ["rotary", "linear", "random", "radial"]}
     print("motion over the record (wavelengths):", {k: (round(v["path_wavelengths"], 2), round(v["span_wavelengths"], 2)) for k, v in motion.items()})
     for sw in cfg["sweeps"]:
         for K in sw["K"]:
             c = {**cfg["base"], "runs": runs, **{k: v for k, v in sw.items() if k not in ("name", "K")}}
-            key = json.loads(json.dumps(["wp3", sw["name"], K, cfg["seed"] + K, c]))
-            r = checkpoint(ck, key, lambda: W.run_case(c, K, cfg["seed"] + K))
+            key = json.loads(json.dumps(["wp3", sw["name"], K, base_seed + K, c]))
+            r = checkpoint(ck, key, lambda: W.run_case(c, K, base_seed + K))
             r["name"] = sw["name"]; rows.append(r)
             i = r["target_rel_deg"].index(60) if c["D"] == 2 else 0
             j = int(np.argmax(r["heldout_rms_deg"]))
