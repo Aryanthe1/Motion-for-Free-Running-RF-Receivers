@@ -22,6 +22,9 @@
 - [x] Near-field bounded check: conditioning, count robustness, lab bound with oracle fit (`results/wp3/nearfield.json`)
 - [x] C2b wording in `docs/proof.md` and FINDINGS, with the constrained-oscillator rank check
 - [ ] Near-field solver (awaiting authorisation)
+- [x] Silent failure: cause found, detector proposed (shadow mode)
+- [x] Slot timing corrected with measured arrival times; switch and capture requirements in the plan
+- [ ] Capture on the Pluto: continuous or hardware-timestamped sample count (open)
 - [ ] WP3 stage 2: full run for gate G1 (approved to follow the two items above; time and memory test at 1000 runs first)
 - [x] Hardware plan: near field (decided)
 - [ ] WP4 to WP10 (not started)

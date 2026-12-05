@@ -238,33 +238,91 @@ The bound now treats the receivers' clock offset (offset and rate, the generator
 - K = 5: 100% success, 0.375° against 0.414°; per-run normalised error 1.02.
 
 ### Model mismatch (`results/wp3/mismatch.json`; proxy for hardware, still simulation)
-**The solver takes no noise spectrum.** A wrong spectrum cannot change what it does; only the bound one quotes would be wrong. So three things were measured.
+**No stage of the solver takes a noise spectrum or a noise variance.** Several stages carry implicit assumptions about the noise:
 
-| case | K = 5: success, given success / all (°) | K = 9: success, given success / all (°) |
+| stage (`cpsfm/solver.py`) | implicit assumption | effect if it is wrong |
 |---|---|---|
-| nominal | 100%, 0.134 / 0.134 | 100%, 0.095 / 0.095 |
-| true noise +10 dB | 100%, 0.167 / 0.167 | 100%, 0.118 / 0.118 |
-| true noise −10 dB | 100%, 0.130 / 0.130 | 100%, 0.092 / 0.092 |
-| slot skew ±1 µs (fixed per slot) | 100%, 3.04 / 3.04 | 100%, 5.91 / 5.91 |
-| slot skew ±5 µs | 87.5%, 12.6 / 29.5 | 99.8%, 28.3 / 28.3 |
-| slot jitter 1 µs RMS (every burst) | 100%, 4.74 / 4.74 | 100%, 3.36 / 3.36 |
-| slot jitter 5 µs RMS | 67% (21% ambiguous), 20.3 / 63.0 | 60% (29% ambiguous), 11.7 / 64.9 |
+| TDMA drift correction (`double_differences`) | receiver phase is linear between the two reference bursts of an epoch | **this is where the oscillator's level and shape enter.** The bound with phase noise is 0.134° against 0.129° without (K = 5); in the stress case 0.437°. Error follows the bound |
+| Geometry solve (`solve_directions`, `lm`) | unweighted: equal, uncorrelated residuals | none measurable (table below) |
+| Unwrapping (`unwrap_and_align`) | phase changes by less than half a cycle per epoch | no slips in any case; slip flags are reported, nothing is rejected |
+| FDMA only: degree-7 delay smoothing | receiver clock is smooth over the record | dominates the FDMA error |
+| Integer fix, start-baseline search, ambiguity flag | none about noise level (median; relative thresholds) | – |
 
-| spectrum-weighted estimator (linearised, one geometry, not built) | K = 5 (°) | K = 9 (°) |
+| true noise differs from the fitted curve | K = 5 error | K = 9 error |
 |---|---|---|
-| weights match the truth | 0.128 | 0.095 |
-| believes +10 dB | 0.128 | 0.096 |
-| believes −10 dB | 0.128 | 0.096 |
-| believes white noise only | 5.19 | 2.68 |
+| nominal | 0.134° | 0.095° |
+| +10 dB | 0.167° | 0.118° |
+| −10 dB | 0.130° | 0.092° |
 
-- **Spectrum level errors are harmless.** True noise 10 dB high raises the error about 25% over the nominal prediction.
-- **Shape matters only if an estimator trusts it.** One that assumes white noise, with one phase and frequency for the whole record, is 28–41 × worse. The built solver frees the receiver phase every epoch and is not exposed.
-- **Switch timing is the dominant risk.** The receivers' relative carrier offset (±25 ppm each, uncalibrated: 18.7 kHz RMS) turns 1 µs into 6.7° RMS of phase. Integers can still read "correct" while the error is 23–62 × bound (1 µs cases).
-- A fixed skew is a constant phase per slot. Possible fixes, none implemented: use the burst arrival times the receivers already measure, calibrate the skews, or reduce the receivers' frequency offset.
-- One random draw of skews per run; K = 5 and 9 are not comparable for skew beyond order of magnitude.
+**Correction of the earlier "28–41 times worse with white noise".** That was never the solver. It was a separate linearised calculation (`cpsfm/bound_raw.py`) that changed two things at once: white weighting **and** one receiver phase and frequency for the whole record. Separated (linearised, one geometry):
+
+| receiver phase model | weighting | K = 5 | K = 9 |
+|---|---|---|---|
+| free every epoch (as the solver) | matched | 0.134° | 0.0955° |
+| free every epoch (as the solver) | white | 0.134° | 0.0956° |
+| one offset and drift for the record | matched | 0.128° | 0.0952° |
+| one offset and drift for the record | white | 5.19° | 2.68° |
+
+White weighting costs nothing when the phase is free every epoch. The factor appears only when an estimator assumes the oscillator is stable over the whole record and is given nothing to say otherwise. With ±10 dB wrong spectrum levels such an estimator loses under 1%.
+
+### Slot timing: fixed by measured arrival times
+The solver now uses each burst's measured arrival time (estimator fine delay plus sample count, averaged over the receivers) in the drift correction (`use_arrival`).
+
+| case | K = 5, nominal times | K = 5, measured times | K = 9, nominal times | K = 9, measured times |
+|---|---|---|---|---|
+| exact timing | 100%, 0.134° | 100%, 0.134° | 100%, 0.095° | 100%, 0.095° |
+| skew ±1 µs | 100%, 3.04° | 100%, 0.134° | 100%, 5.91° | 100%, 0.095° |
+| skew ±5 µs | 87.5%, 12.6° | 100%, 0.134° | 99.3%, 27.8° | 100%, 0.095° |
+| jitter 1 µs RMS | 100%, 4.74° | 100%, 0.135° | 100%, 3.36° | 100%, 0.095° |
+| jitter 5 µs RMS | 66%, 20.3° | 100%, 0.136° | 61%, 11.7° | 100%, 0.095° |
+
+(Success; error given success.) **The penalty is gone, so measured arrival times are a design requirement, not a risk.**
+- Assumed: continuous sample-counted capture and perfect burst detection. See the capture issue in `docs/plan.md`.
+- Tested up to 5 µs only. The generator samples oscillator phase noise at the nominal burst times.
+- With nominal times, 58–98% of runs in the skew and jitter cases were silent failures.
+
+## Silent failures
+
+### Cause (random trajectory, K = 9, run 225; `results/wp3/diag_silent.json`)
+- **The motion was nearly one-dimensional and radial.** It is the most extreme of 400 runs: aspect ratio 0.012 (median of the others 0.33), angle subtended 0.21° (11.8°), radial share of the motion variance 99.99%. Its bound is the largest of the 400 (8.7° against a median 0.19°).
+- **The failure itself is the optimiser's.** The returned solution has 3.7 times the cost of the truth: the data prefer the right answer. The 40 random starts missed the global minimum, which about 1.75% of starts reach. With 2000 starts there are about 450 distinct minima and the best is correct (largest direction error 0.8°).
+- **Why the ambiguity flag did not fire:** it compares starts with the best one found. When nearly every start lands in its own minimum, a wrong best need not have a close rival among the 40.
+- **50 starts:** the right minimum was found in 4 of 5 seeds, each time by a single start. Two comparable basins do not reliably appear; **lack of agreement** is the signature.
+
+So the hypothesis holds: degenerate motion is the precondition. The mechanism is a missed global minimum, not a loss of identifiability.
+
+### Detectors (no truth used; `results/wp3/detectors.json`, 2000 random-trajectory runs, K = 9)
+4 silent failures and 8 integer failures that raised no flag.
+
+| detector | silent caught | unflagged integer failures caught | false alarms |
+|---|---|---|---|
+| **residual whiteness ratio > 1.5** | 4/4 | 8/8 | 0 of 1965 |
+| fewer than 2 of 40 starts agree with the best | 3/4 | 6/8 | 3.2% |
+| estimated motion aspect ratio < 0.1 | 4/4 | 6/8 | 4.1% |
+| bound computed from the estimate > 1° | 3/4 | 0/8 | 0.4% |
+
+**Proposed detector: residual whiteness.** Fit each epoch with the final directions and take the ratio of residual power to half the power of its epoch-to-epoch differences. Noise gives about 1 (99.9th percentile 1.15); a wrong solution leaves residuals that follow the motion and change slowly (3.8 to 390 in the silent runs). It needs no noise level and no spectrum.
+- It also fired in every run of the multipath and near-range cases (median ratio 15 to 860), and never with nominal or stress noise.
+- Limits: the threshold 1.5 was chosen on these data (stage 2 is the check on new draws). An error that is constant over the record, or noise that is itself strongly correlated between epochs, would not be seen.
+- **Integer failures are silent in hardware too.** "Success" here is judged against truth. Under multipath at −20 dB with the timing prior, every run had wrong integers and none was flagged.
+- The detector is computed and reported but changes no decision. The ambiguity threshold is unchanged.
+- A second line of defence for hand-carried motion: reject records whose estimated motion is nearly one-dimensional.
+
+### FDMA (left as is, user's decision)
+Cause: the solver corrects the receivers' clock offset with an independent degree-7 fit of each emitter's delay (8K numbers where the clock has 2). The resulting error is **3.0 × (K = 5) and 5.5 × (K = 9)** the bound at the 60° target, above the 2 × gate. Reopened only if slot timing proves unfixable; item above says it is fixable in simulation.
+
+## Gate G1 definition for stage 2 (fixed before the run, approved by the user)
+For K ≥ 5, no multipath, oscillator-inclusive bound:
+1. error given success ≤ 2 × bound at the worst target;
+2. success (integers right and not flagged) ≥ 99%;
+3. silent-failure rate < 1%, reported either way.
+
+**Silent failure:** a successful run whose RMS error exceeds **5 ×** that run's own bound at any target. Rates at 3 × and 10 × are reported too. The factor 5 was chosen after seeing the stage-1 random case (where runs at 2.5–3 × were ordinary tail), and before stage 2. Residual detector threshold: 1.5.
 
 ### Changes made after the first pass (no solver setting was tuned)
 Replaced the oscillator model; made carrier, aperture scale and timing-box half-width configurable; added the raw-data bound and the far-field study. The only solver change exposes the carrier and the box half-width. The first-pass results are kept in `results/wp3/stage1_5050model.*`.
+
+Third review round: the solver now uses measured burst arrival times and reports two diagnostics (residual ratio, number of agreeing starts) that change no decision.
 
 Second review round: no solver change. Added the clock offset to the FDMA bound, conditional reporting, switch-timing offsets in the generator and the weighted-estimator calculation. Pipeline errors of all 83 cases are unchanged.
 

@@ -11,7 +11,7 @@ C = 3e8
 def wrap(a):
     return (a + np.pi) % (2 * np.pi) - np.pi
 
-def double_differences(obs):
+def double_differences(obs, use_arrival=True):
     """Wrapped DD phase (R,N,K-1) rad and DD delay (R,N,K-1) s from per-burst estimates."""
     xp = B.xp
     ph, dl, cf = (xp.asarray(obs[k]) for k in ("phase", "delay", "cfo"))
@@ -25,13 +25,19 @@ def double_differences(obs):
         sd = sd + 2 * np.pi * xp.asarray(obs["df_Hz"])[None, None] * smooth
         return wrap(sd[..., 1:] - sd[..., :1]), sdt[..., 1:] - sdt[..., :1]
     # TDMA: bursts are [ref, 2..K, ref again]; the reference pair measures the drift rate
-    dlt = obs["slot_s"]; Tref = (K + 1) * dlt
-    a = xp.arange(1, K) / (K + 1)
+    dlt = obs["slot_s"]
+    nom = xp.concatenate([xp.arange(K), xp.asarray([K + 1.0])]) * dlt          # slot times: 0, 1..K-1, K+1
+    tau = xp.broadcast_to(nom, sd.shape)
+    if use_arrival:                                      # when each burst actually arrived (mean of the receivers)
+        arr = xp.asarray(obs["arrival"]).mean(-1)
+        tau = nom + (arr - arr[..., :1])
+    Tref = tau[..., -1]
+    a = tau[..., 1:K] / Tref[..., None]
     d = wrap(sd[..., -1] - sd[..., 0])
     coarse = sdf.mean(-1)                                # burst CFO only picks the cycle
     total = d + 2 * np.pi * xp.round(coarse * Tref - d / (2 * np.pi))
-    dd = wrap(sd[..., 1:K] - sd[..., :1] - a[None, None] * total[..., None])
-    tdd = sdt[..., 1:K] - sdt[..., :1] - a[None, None] * (sdt[..., -1:] - sdt[..., :1])
+    dd = wrap(sd[..., 1:K] - sd[..., :1] - a * total[..., None])
+    tdd = sdt[..., 1:K] - sdt[..., :1] - a * (sdt[..., -1:] - sdt[..., :1])
     return dd, tdd
 
 def unwrap_and_align(dd, tdd, obs):
@@ -103,7 +109,7 @@ def solve_directions(y, D, starts, iters, seed):
     near = cost <= 1.5 * cb[:, None] + 1e-14
     gram = U @ U.swapaxes(2, 3); gb = (Ub @ Ub.swapaxes(1, 2))[:, None]
     differs = xp.abs(gram - gb).max((2, 3)) > 0.1
-    return Ub, (near & differs).any(1)
+    return Ub, (near & differs).any(1), (near & ~differs).sum(1)      # last: starts agreeing with the best
 
 def baselines(U, y):
     """Per-epoch least squares (theta, b) given directions: returns b (R,N,D)."""
@@ -140,17 +146,17 @@ def start_baseline(U, beta, dd, tdd, fc, prior, tape_len=None, half=0.3, tape_to
         best[s:e] = pts[xp.arange(e - s), xp.argmin(cost, 1)]
     return best, b_timing
 
-def solve(obs, seed, prior="timing", tape_len=None, starts=40, iters=80, window=None, half=0.3):
+def solve(obs, seed, prior="timing", tape_len=None, starts=40, iters=80, window=None, half=0.3, use_arrival=True):
     """Full chain. window=None uses the whole record; otherwise independent consecutive windows."""
     xp = B.xp; D = obs["D"]; fc = obs["fc_Hz"]; KAPPA = 2 * np.pi * fc / C
-    dd, tdd = double_differences(obs)
+    dd, tdd = double_differences(obs, use_arrival)
     dd, tdd, flags = unwrap_and_align(dd, tdd, obs)
     N = dd.shape[1]; window = window or N
     out = []
     for s in range(0, N, window):
         d, t = dd[:, s:s + window], tdd[:, s:s + window]
         y = _y(d / KAPPA)
-        U, amb = solve_directions(y, D, starts, iters, seed)
+        U, amb, support = solve_directions(y, D, starts, iters, seed)
         beta = baselines(U, y - y.mean(1, keepdims=True))
         b0, bt = start_baseline(U, beta, d, t, fc, prior, tape_len, half)
         W = U[:, 1:] - U[:, :1]
@@ -159,5 +165,12 @@ def solve(obs, seed, prior="timing", tape_len=None, starts=40, iters=80, window=
         ya = _y((d + 2 * np.pi * ints[:, None]) / KAPPA)
         G = ya.swapaxes(1, 2) @ ya; G /= xp.trace(G, axis1=1, axis2=2)[:, None, None]
         Ur, _ = lm(U, _sqrt(G), iters)                   # refinement with integers: uses absolute phase
-        out.append({"U": Ur, "b": baselines(Ur, ya), "ints": ints, "amb": amb, "start": s, "b_timing": bt, "b_search": b0})
+        b = baselines(Ur, ya)
+        # diagnostics only (no decision uses them). Residual whiteness: noise changes from epoch to epoch, a wrong
+        # solution or an unmodelled effect leaves residuals that vary smoothly. Ratio ~1 when only noise is left.
+        V = _V(Ur)
+        res = ya - (ya @ xp.linalg.solve(V.swapaxes(1, 2) @ V + 1e-12 * xp.eye(D + 1), V.swapaxes(1, 2)).swapaxes(1, 2)) @ V.swapaxes(1, 2)
+        white = (res**2).mean((1, 2)) / (xp.diff(res, axis=1)**2).mean((1, 2)) * 2
+        out.append({"U": Ur, "b": b, "ints": ints, "amb": amb, "support": support, "residual_ratio": white,
+                    "start": s, "b_timing": bt, "b_search": b0})
     return {"windows": out, "dd": dd, "flags": flags}

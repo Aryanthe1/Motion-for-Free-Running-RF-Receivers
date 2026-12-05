@@ -1,0 +1,299 @@
+{
+ "run": 225,
+ "runs": 400,
+ "good": 393,
+ "flagged_ambiguous_run": false,
+ "run_counted_good": true,
+ "motion": {
+  "aspect_min_over_max": {
+   "failing_run": 0.011568528809722946,
+   "others_median": 0.3318706798111827,
+   "others_p1": 0.078760862877832,
+   "others_p99": 0.8714710040496366,
+   "percentile_of_failing_run": 0.0
+  },
+  "effective_rank": {
+   "failing_run": 1.0013281719921403,
+   "others_median": 1.3817477872604782,
+   "others_p1": 1.0382504373211638,
+   "others_p99": 1.9813064364510153,
+   "percentile_of_failing_run": 0.0
+  },
+  "angle_subtended_deg": {
+   "failing_run": 0.2085239427104305,
+   "others_median": 11.797260507886511,
+   "others_p1": 2.3628686978018125,
+   "others_p99": 31.519431402373236,
+   "percentile_of_failing_run": 0.0
+  },
+  "extent_minor_m": {
+   "failing_run": 0.0008491879145007128,
+   "others_median": 0.03039954731004865,
+   "others_p1": 0.006151606049359915,
+   "others_p99": 0.0882628131283266,
+   "percentile_of_failing_run": 0.0
+  },
+  "extent_major_m": {
+   "failing_run": 0.07340500494643709,
+   "others_median": 0.0932471638423775,
+   "others_p1": 0.032085712405854276,
+   "others_p99": 0.2233362415911731,
+   "percentile_of_failing_run": 31.122448979591837
+  },
+  "radial_variance_fraction": {
+   "failing_run": 0.9998537275149888,
+   "others_median": 0.5012724790289635,
+   "others_p1": 0.016172462266787504,
+   "others_p99": 0.9798665869154124,
+   "percentile_of_failing_run": 100.0
+  },
+  "min_separation_m": {
+   "failing_run": 0.8366782552733477,
+   "others_median": 0.9008722610080253,
+   "others_p1": 0.6766716681456612,
+   "others_p99": 1.0004774247423467,
+   "percentile_of_failing_run": 19.642857142857142
+  }
+ },
+ "bound_worst_target_deg": {
+  "failing_run": 8.732154899949029,
+  "others_median": 0.1857566391094356,
+  "others_p99": 0.6622259463582488,
+  "others_max": 1.5765084359364523,
+  "rank_of_400_largest_first": 1
+ },
+ "stage1_integer_free": {
+  "cost_solution": 1.03416100517613e-05,
+  "cost_at_truth": 2.7889734918885655e-06,
+  "cost_min_started_at_truth": 2.772423780550123e-06,
+  "dir_err_solution_deg": [
+   0.0,
+   1.19,
+   0.61,
+   3.2,
+   65.99,
+   1.2,
+   0.14,
+   1.8,
+   9.96
+  ],
+  "dir_err_truth_start_deg": [
+   0.0,
+   0.05,
+   0.02,
+   0.18,
+   0.13,
+   0.14,
+   0.01,
+   0.09,
+   0.81
+  ]
+ },
+ "after_integers_and_refinement": {
+  "dir_err_deg": [
+   0.0,
+   1.24,
+   0.57,
+   3.3,
+   66.46,
+   1.33,
+   0.11,
+   1.86,
+   10.19
+  ]
+ },
+ "multistart": [
+  {
+   "starts": 50,
+   "n_basins": 39,
+   "basins_best_first": [
+    {
+     "cost_over_best": 1.0,
+     "starts": 1,
+     "max_dir_err_deg": 0.8097677395300316
+    },
+    {
+     "cost_over_best": 1.9543795678196887,
+     "starts": 1,
+     "max_dir_err_deg": 35.80563804312123
+    },
+    {
+     "cost_over_best": 3.7301692883531756,
+     "starts": 4,
+     "max_dir_err_deg": 65.98968412802476
+    },
+    {
+     "cost_over_best": 4.9165146946815925,
+     "starts": 1,
+     "max_dir_err_deg": 95.45408638386019
+    },
+    {
+     "cost_over_best": 5.53708588269227,
+     "starts": 2,
+     "max_dir_err_deg": 93.18582851786121
+    }
+   ],
+   "best_cost": 2.772423780550123e-06
+  },
+  {
+   "starts": 50,
+   "n_basins": 37,
+   "basins_best_first": [
+    {
+     "cost_over_best": 1.0,
+     "starts": 1,
+     "max_dir_err_deg": 0.8097677380212946
+    },
+    {
+     "cost_over_best": 1.9543795678196887,
+     "starts": 1,
+     "max_dir_err_deg": 35.80563811807839
+    },
+    {
+     "cost_over_best": 4.916514694681595,
+     "starts": 1,
+     "max_dir_err_deg": 95.45408642226069
+    },
+    {
+     "cost_over_best": 7.647871705621768,
+     "starts": 1,
+     "max_dir_err_deg": 129.8031457089657
+    },
+    {
+     "cost_over_best": 8.55768158569892,
+     "starts": 3,
+     "max_dir_err_deg": 90.48832112213891
+    }
+   ],
+   "best_cost": 2.7724237805501227e-06
+  },
+  {
+   "starts": 50,
+   "n_basins": 41,
+   "basins_best_first": [
+    {
+     "cost_over_best": 1.0,
+     "starts": 1,
+     "max_dir_err_deg": 0.8097677361160194
+    },
+    {
+     "cost_over_best": 1.954379567819691,
+     "starts": 1,
+     "max_dir_err_deg": 35.80563757391435
+    },
+    {
+     "cost_over_best": 3.730169288353178,
+     "starts": 1,
+     "max_dir_err_deg": 65.98968350024565
+    },
+    {
+     "cost_over_best": 4.916514694681594,
+     "starts": 1,
+     "max_dir_err_deg": 95.45408641834739
+    },
+    {
+     "cost_over_best": 5.5370858826922715,
+     "starts": 1,
+     "max_dir_err_deg": 93.18582788936983
+    }
+   ],
+   "best_cost": 2.7724237805501227e-06
+  },
+  {
+   "starts": 50,
+   "n_basins": 37,
+   "basins_best_first": [
+    {
+     "cost_over_best": 1.0,
+     "starts": 1,
+     "max_dir_err_deg": 35.80563793758416
+    },
+    {
+     "cost_over_best": 1.908620694655829,
+     "starts": 2,
+     "max_dir_err_deg": 65.98968335543609
+    },
+    {
+     "cost_over_best": 2.515639630927203,
+     "starts": 1,
+     "max_dir_err_deg": 95.45408636319108
+    },
+    {
+     "cost_over_best": 3.0614113507601997,
+     "starts": 1,
+     "max_dir_err_deg": 50.88336675143592
+    },
+    {
+     "cost_over_best": 3.9131967154945975,
+     "starts": 2,
+     "max_dir_err_deg": 129.80314548738863
+    }
+   ],
+   "best_cost": 5.418368390044584e-06
+  },
+  {
+   "starts": 50,
+   "n_basins": 38,
+   "basins_best_first": [
+    {
+     "cost_over_best": 1.0,
+     "starts": 1,
+     "max_dir_err_deg": 0.809767755474391
+    },
+    {
+     "cost_over_best": 1.9543795678196891,
+     "starts": 2,
+     "max_dir_err_deg": 35.80563782440272
+    },
+    {
+     "cost_over_best": 8.55768158569892,
+     "starts": 2,
+     "max_dir_err_deg": 90.48831904159704
+    },
+    {
+     "cost_over_best": 9.147172572952714,
+     "starts": 5,
+     "max_dir_err_deg": 179.3032024896276
+    },
+    {
+     "cost_over_best": 9.149919507285752,
+     "starts": 1,
+     "max_dir_err_deg": 136.40192726616715
+    }
+   ],
+   "best_cost": 2.7724237805501227e-06
+  },
+  {
+   "starts": 2000,
+   "n_basins": 454,
+   "basins_best_first": [
+    {
+     "cost_over_best": 1.0,
+     "starts": 35,
+     "max_dir_err_deg": 0.8097677379366758
+    },
+    {
+     "cost_over_best": 1.9543795678196891,
+     "starts": 32,
+     "max_dir_err_deg": 35.80563804791884
+    },
+    {
+     "cost_over_best": 3.730169288353177,
+     "starts": 29,
+     "max_dir_err_deg": 65.98968400522973
+    },
+    {
+     "cost_over_best": 4.916514694681592,
+     "starts": 32,
+     "max_dir_err_deg": 95.45408642091923
+    },
+    {
+     "cost_over_best": 5.53708588269227,
+     "starts": 30,
+     "max_dir_err_deg": 93.18582853109832
+    }
+   ],
+   "best_cost": 2.7724237805501227e-06
+  }
+ ]
+}

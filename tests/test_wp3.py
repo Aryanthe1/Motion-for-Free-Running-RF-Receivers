@@ -11,9 +11,9 @@ def test_solver_cannot_see_gauge_or_truth():
     modules = {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
     assert not {"sim", "score", "wp3"} & imported and "cpsfm" not in str(modules)
     params = set(inspect.signature(solver.solve).parameters)
-    assert params == {"obs", "seed", "prior", "tape_len", "starts", "iters", "window", "half"}
+    assert params == {"obs", "seed", "prior", "tape_len", "starts", "iters", "window", "half", "use_arrival"}
     obs, _ = sim.simulate(case(runs=1, epochs=5), 5, 1, [1.0])
-    assert set(obs) == {"phase", "delay", "cfo", "K", "D", "mode", "slot_s", "epoch_s", "df_Hz", "fc_Hz"}
+    assert set(obs) == {"phase", "delay", "cfo", "K", "D", "mode", "slot_s", "epoch_s", "df_Hz", "fc_Hz", "arrival"}
 
 def test_phase_noise_sampler_matches_its_covariance_and_theory():
     dt, Tb = 1e-4, 2048 / 40e6
@@ -68,3 +68,11 @@ def test_fdma_bound_clock_offset_and_weighted_estimator():
     best = bound_raw.crb(ct, tr, sig)[0]
     assert abs(bound_raw.crb(ct, tr, sig, assumed={"boost_db": 0})[0] / best - 1) < 1e-3
     assert bound_raw.crb(ct, tr, sig, assumed={"boost_db": 10})[0] >= best * 0.999
+
+
+def test_arrival_times_remove_slot_skew():
+    c = case(noise=None, snr_db=40, slot_skew_s=1e-6, runs=8)
+    obs, truth = sim.simulate(c, 5, 105, np.deg2rad([60.0]))
+    with_ = score.score(solver.solve(obs, 1), truth)["heldout_rms_deg"][0]
+    without = score.score(solver.solve(obs, 1, use_arrival=False), truth)["heldout_rms_deg"][0]
+    assert with_ < 0.2 and without > 5 * with_, (with_, without)

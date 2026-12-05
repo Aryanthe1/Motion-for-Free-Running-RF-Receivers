@@ -141,6 +141,7 @@ def simulate(c, K, seed, targets_rel, chunk=3000):
         h2 = np.random.default_rng(seed + 99)
         off_s = skew * h2.uniform(-1, 1, (R, 1, S_)) + jit * h2.standard_normal((R, N, S_))
         t_true = tb[None] + (off_s * np.ones((R, N, S_))).reshape(R, -1)
+    late = np.broadcast_to(t_true - tb[None], (R, N * S_)).reshape(R, N, S_)     # emission time minus nominal slot
     t = X(t_true)
     fk = FC + X(df)[idx][None]
     wl = []
@@ -176,6 +177,9 @@ def simulate(c, K, seed, targets_rel, chunk=3000):
             for k, v in (("phase", ph), ("delay", pick("coarse") / sa.FS + tau), ("cfo", cfo)):
                 out[k].reshape(M, 2)[s:s + m, i] = B.asnumpy(v)
 
+    # burst arrival time minus nominal slot time, as each receiver timestamps it (coarse sample count plus the
+    # estimator's fine delay; assumes a continuous, sample-counted capture and perfect burst detection)
+    out["arrival"] = out["delay"] + late[..., None]
     obs = {**out, "K": K, "D": D, "mode": c["mode"], "slot_s": dlt, "epoch_s": Tep, "df_Hz": df, "fc_Hz": FC}
 
     # truth, for scoring only

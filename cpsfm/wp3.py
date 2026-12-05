@@ -6,6 +6,8 @@ def targets(c):
     """Relative target angles from emitter 1 (2D, degrees); index 0.. in the results."""
     return list(range(-165, 181, 15)) if c["D"] == 2 else list(range(8))
 
+SILENT = 5.0       # a "successful" run is a SILENT FAILURE if its RMS error exceeds this x its own bound at any target
+
 def run_case(c, K, seed):
     t0 = time.time()
     rel = targets(c)
@@ -16,16 +18,36 @@ def run_case(c, K, seed):
     tape = None
     if c["prior"] == "tape":                             # tape = true start separation, 1 cm measurement error
         tape = np.linalg.norm(truth["b"][:, 0], axis=1) + 0.01 * np.random.default_rng(seed + 7).standard_normal(c["runs"])
-    est = solver.solve(obs, seed + 3, prior=c["prior"], tape_len=tape, window=c["window"], half=c["timing_half_m"])
+    est = solver.solve(obs, seed + 3, prior=c["prior"], tape_len=tape, window=c["window"], half=c["timing_half_m"],
+                       use_arrival=c.get("use_arrival", True))
     res = score.score(est, truth, c["timing_half_m"])
     good, run_ms = res.pop("_good"), res.pop("_run_ms")  # (R,), (R,T) mean square error per run, deg^2
+    amb = res.pop("_amb")
+    res["success"] = float(good.mean())                  # integers correct and not flagged
+    res["unflagged_integer_failures"] = float((~good & ~amb).mean())     # nothing would tell you in hardware
     ok_prior = [float(np.median(np.linalg.norm(B.asnumpy(w["b"].mean(1)) - B.asnumpy(w["b_timing"]), axis=1))) for w in est["windows"]]
     ok_mask = good
+    res["silent"] = None
     for key, wander in (("crb_awgn_deg", False), ("crb_full_deg", True)):
         runs = range(c["runs"]) if c["traj"] == "random" else [0]
         vals = [score.crb(c, truth, wander, r) for r in runs]; sig = vals[0][1]
         fin = [v for v, _ in vals if v is not None]
         res[key] = np.sqrt((np.array(fin)**2).mean(0)).tolist() if fin else None
+        if key == "crb_full_deg" and fin:
+            per_run = np.full((c["runs"], len(truth["targets"])), np.nan)
+            for r_, (v, _) in enumerate(vals if len(vals) > 1 else vals * c["runs"]):
+                if v is not None:
+                    per_run[r_] = v
+            excess = np.nan_to_num(np.sqrt(run_ms) / per_run, nan=np.inf).max(1)         # worst target, per run
+            res["silent"] = {f"{f:g}x": float((good & (excess > f)).mean()) for f in (3.0, SILENT, 10.0)}
+            if "residual_ratio" in est["windows"][0]:
+                rr = np.max([B.asnumpy(w["residual_ratio"]) for w in est["windows"]], axis=0)
+                sup = np.min([B.asnumpy(w["support"]) for w in est["windows"]], axis=0)
+                bad = good & (excess > SILENT)
+                res["detectors"] = {"residual_ratio_median": float(np.median(rr)),
+                    "residual_ratio_over_1.5": float((rr > 1.5).mean()), "silent_caught_by_residual": float((bad & (rr > 1.5)).sum() / max(bad.sum(), 1)),
+                    "support_below_3": float((sup < 3).mean()), "silent_caught_by_support": float((bad & (sup < 3)).sum() / max(bad.sum(), 1)),
+                    "silent_runs": int(bad.sum())}
         if key == "crb_full_deg":
             res["crb_full_ok_deg"] = res[key]            # bound over the successful runs' own geometries
             if c["traj"] == "random":
